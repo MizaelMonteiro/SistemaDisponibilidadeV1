@@ -6,8 +6,8 @@ export class ProfessorModel {
         SELECT
           p.IdProfessor,
           u.Nome
-        FROM Professor p
-        INNER JOIN Usuario u
+        FROM professor p
+        INNER JOIN usuario u
           ON p.IdUsuario = u.IdUsuario
         WHERE p.Ativo = 1
           AND u.Ativo = 1
@@ -28,7 +28,7 @@ export class ProfessorModel {
 
   criar(idUsuario: number) {
     const sql = `
-            INSERT INTO Professor
+            INSERT INTO professor
             ( IdUsuario, Ativo)
             VALUES (?, ?)
         `;
