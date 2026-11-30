@@ -5,10 +5,11 @@ import { Usuario, UsuarioAutenticado, UsuarioCriacao, UsuarioLogin } from '../co
 import { LoginResposta } from './login';
 import { Router } from '@angular/router';
 import { UsuarioPerfil } from './usuario';
+import { environment } from '../../environments/environment';
 
 @Service()
 export class UsuariosService {
-  readonly API = 'http://localhost:3000';
+  readonly API = environment.apiUrl;
   readonly #http = inject(HttpClient);
 
   readonly #router = inject(Router);

@@ -77,7 +77,6 @@ export class MinhaDisponibilidade implements OnInit {
     for (let i = 0; i < 16; i++) {
       novasLinhas.push({
         hora: horariosOrdenados[i].HoraInicio.slice(0, 5),
-
         segunda: horariosOrdenados[i],
         terca: horariosOrdenados[i + 16],
         quarta: horariosOrdenados[i + 32],

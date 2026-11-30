@@ -3,13 +3,14 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { Professor } from './professor';
+import { environment } from '../../environments/environment';
 
 @Injectable({
     providedIn: 'root'
 })
 export class ProfessorService {
 
-    readonly API = 'http://localhost:3000';
+    readonly API =  environment.apiUrl;
     readonly #http = inject(HttpClient);
 
     buscarProfessor(): Observable<Professor> {

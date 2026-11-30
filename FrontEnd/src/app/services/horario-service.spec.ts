@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { HorarioService } from './horario-service';
+import { HorariosService } from './horario-service';
 
-describe('HorarioService', () => {
-  let service: HorarioService;
+describe('HorariosService', () => {
+  let service: HorariosService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(HorarioService);
+    service = TestBed.inject(HorariosService);
   });
 
   it('should be created', () => {

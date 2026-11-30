@@ -2,12 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { Disponibilidade } from './disponibilidade';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DisponibilidadeService {
-  readonly API = 'http://localhost:3000';
+  readonly API = environment.apiUrl;
   readonly #http = inject(HttpClient);
 
   buscarDisponibilidade() {
