@@ -17,6 +17,7 @@ const origensPermitidas = [
     "http://localhost:4200",
     process.env.FRONTEND_URL
 ].filter((origem): origem is string => Boolean(origem));
+console.log("Origens permitidas pelo CORS:", origensPermitidas);
 
 app.use(cors({
     origin: origensPermitidas
