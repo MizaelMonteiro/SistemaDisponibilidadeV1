@@ -20,6 +20,6 @@
   },
   "scripts": {
     "dev": "nodemon --exec npx tsx index.ts",
-    "start": "tsx src/index.ts"
+    "start": "tsx index.ts"
 }
 }
