@@ -3,7 +3,7 @@ import conexao from "../infraestrutura/conexao.ts";
 class CoordenadorModel {
     criar(idUsuario: number) {
         const sql = `
-            INSERT INTO Coordenador (IdUsuario, Ativo)
+            INSERT INTO coordenador (IdUsuario, Ativo)
             VALUES (?, ?)
         `;
 

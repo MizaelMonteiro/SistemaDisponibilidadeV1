@@ -93,8 +93,8 @@ export class ProfessorModel {
         SELECT
             p.IdProfessor,
             u.Nome
-        FROM Professor p
-        INNER JOIN Usuario u
+        FROM professor p
+        INNER JOIN usuario u
             ON p.IdUsuario = u.IdUsuario
         WHERE p.IdUsuario = ?;
     `;

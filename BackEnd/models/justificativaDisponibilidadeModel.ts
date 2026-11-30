@@ -3,7 +3,7 @@ import conexao from "../infraestrutura/conexao.ts";
 export class JustificativaDisponibilidadeModel {
   salvar(idProfessor: number, justificativa: string) {
     const sql = `
-            INSERT INTO JustificativaDisponibilidade
+            INSERT INTO justificativadisponibilidade
                 (IdProfessor, Justificativa)
             VALUES (?, ?)
 

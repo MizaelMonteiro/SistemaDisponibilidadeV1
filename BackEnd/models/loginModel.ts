@@ -13,7 +13,7 @@ class LoginModel {
                 Senha AS senha,
                 NivelAcesso AS nivelAcesso,
                 Ativo AS ativo
-            FROM Usuario
+            FROM usuario
             WHERE Email = ?
             AND Ativo = TRUE
         `;

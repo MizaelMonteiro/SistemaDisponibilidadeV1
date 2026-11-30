@@ -12,7 +12,7 @@ export class UsuariosModel {
         Senha AS senha,
         NivelAcesso AS nivelAcesso,
         Ativo AS ativo
-        FROM Usuario`;
+        FROM usuario`;
 
     return new Promise((resolve, reject) => {
       conexao.query(sql, (error, resposta) => {
@@ -37,7 +37,7 @@ export class UsuariosModel {
       Email,
       NivelAcesso,
       Ativo
-    FROM Usuario
+    FROM usuario
     WHERE IdUsuario = ?;
   `;
 
@@ -56,7 +56,7 @@ export class UsuariosModel {
   consultarUsuarioPorId(idUsuario: number) {
     const sql = `
     SELECT IdUsuario, Nome, Email, NivelAcesso
-    FROM Usuario
+    FROM usuario
     WHERE IdUsuario = ?;
   `;
 
@@ -72,7 +72,7 @@ export class UsuariosModel {
     });
   }
   criar(novoUsuario: UsuarioCriacao) {
-    const sql = "INSERT INTO Usuario SET ?";
+    const sql = "INSERT INTO usuario SET ?";
 
     return new Promise((resolve, reject) => {
       conexao.query(sql, novoUsuario, (error, resposta) => {
@@ -106,7 +106,7 @@ export class UsuariosModel {
   }
 
   deletar(id: number) {
-    const sql = "DELETE FROM Usuario WHERE IdUsuario = ?";
+    const sql = "DELETE FROM usuario WHERE IdUsuario = ?";
 
     return new Promise((resolve, reject) => {
       conexao.query(sql, [id], (error, resposta) => {

@@ -8,7 +8,7 @@ export class HorarioModel {
             DiaSemana,
             HoraInicio,
             Turno
-        FROM Horario
+        FROM horario
         ORDER BY IdHorario;
     `;
 

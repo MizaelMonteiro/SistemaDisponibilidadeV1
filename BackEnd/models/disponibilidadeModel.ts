@@ -10,7 +10,7 @@ export class DisponibilidadeModel {
                 d.IdDisponibilidade,
                 d.IdProfessor,
                 d.IdHorario
-            FROM Disponibilidade d
+            FROM disponibilidade d
             WHERE d.IdProfessor = ?;
         `;
 
@@ -40,7 +40,7 @@ export class DisponibilidadeModel {
     limparDisponibilidadeProfessor(idProfessor: number) {
 
         const sql = `
-            DELETE FROM Disponibilidade
+            DELETE FROM disponibilidade
             WHERE IdProfessor = ?;
         `;
 
@@ -68,7 +68,7 @@ export class DisponibilidadeModel {
     cadastrarDisponibilidade(disponibilidade: DisponibilidadeCriacao) {
 
         const sql = `
-            INSERT INTO Disponibilidade
+            INSERT INTO disponibilidade
                 (IdProfessor, IdHorario)
             VALUES
                 (?, ?);
@@ -104,7 +104,7 @@ export class DisponibilidadeModel {
     ) {
 
         const sql = `
-            INSERT INTO Disponibilidade
+            INSERT INTO disponibilidade
                 (IdProfessor, IdHorario)
             VALUES ?
         `;
