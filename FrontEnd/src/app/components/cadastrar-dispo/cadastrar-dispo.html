@@ -5,60 +5,52 @@
     <!-- MODAL DE JUSTIFICATIVA -->
     @if(mostrarModalJustificativa()) {
 
-      <div class="modal-fundo">
+    <div class="modal-fundo">
 
-        <div class="modal-justificativa">
+      <div class="modal-justificativa">
 
-          <div class="modal-icone">
-            !
-          </div>
+        <div class="modal-icone">
+          !
+        </div>
 
-          <h2>Justificativa de indisponibilidade</h2>
+        <h2>Justificativa de indisponibilidade</h2>
 
-          <p>
-            Você deixou
-            <strong>{{ quantidadeIndisponivel() }}</strong>
-            horários sem selecionar.
-          </p>
+        <p>
+          Você informou disponibilidade em
+          <strong>{{ quantidadeTurnosDisponiveis() }}</strong>
+          dos 15 turnos semanais.
+        </p>
 
-          <p>
-            Informe o motivo pelo qual não estará disponível
-            nesses períodos.
-          </p>
+        <p>
+          Existem horários não selecionados dentro de turnos
+          considerados disponíveis. Informe uma justificativa
+          para essas indisponibilidades.
+        </p>
 
-          <textarea
-            [value]="justificativa()"
-            (input)="justificativa.set($any($event.target).value)"
-            placeholder="Digite sua justificativa..."
-            maxlength="2000">
-          </textarea>
+        <textarea [value]="justificativa()" (input)="justificativa.set($any($event.target).value)"
+          placeholder="Digite sua justificativa..." maxlength="2000">
+                      </textarea>
 
-          <div class="modal-acoes">
+        <div class="modal-acoes">
 
-            <button
-              type="button"
-              class="botao-cancelar"
-              (click)="cancelarJustificativa()">
+          <button type="button" class="botao-cancelar" (click)="cancelarJustificativa()">
 
-              Cancelar
+            Cancelar
 
-            </button>
+          </button>
 
-            <button
-              type="button"
-              class="botao-confirmar"
-              [disabled]="!justificativa().trim()"
-              (click)="confirmarJustificativa()">
+          <button type="button" class="botao-confirmar" [disabled]="!justificativa().trim()"
+            (click)="confirmarJustificativa()">
 
-              Confirmar e salvar
+            Confirmar e salvar
 
-            </button>
-
-          </div>
+          </button>
 
         </div>
 
       </div>
+
+    </div>
 
     }
 
@@ -86,19 +78,13 @@
             Cancelar
           </a>
 
-          <button
-            class="botao-secundario"
-            type="button"
-            (click)="limparSelecao()">
+          <button class="botao-secundario" type="button" (click)="limparSelecao()">
 
             Limpar seleção
 
           </button>
 
-          <button
-            class="botao-principal"
-            type="button"
-            (click)="verificarDisponibilidade()">
+          <button class="botao-principal" type="button" (click)="verificarDisponibilidade()">
 
             Salvar disponibilidade
 
@@ -107,6 +93,12 @@
         </div>
 
       </header>
+      
+      @if (mensagemErro()) {
+      <div class="mensagem-erro">
+        {{ mensagemErro() }}
+      </div>
+      }
 
 
       <!-- LEGENDA -->
@@ -157,102 +149,92 @@
 
             @for (linha of linhas(); track linha.segunda.IdHorario) {
 
-              <tr>
+            <tr>
 
-                <td class="horario">
+              <td class="horario">
 
-                  <span>
-                    {{ linha.hora }}
-                  </span>
+                <span>
+                  {{ linha.hora }}
+                </span>
 
-                </td>
-
-
-                <!-- SEGUNDA -->
-                <td>
-
-                  <label class="celula">
-
-                    <input
-                      type="checkbox"
-                      [checked]="estaSelecionado(linha.segunda.IdHorario)"
-                      (change)="alternarHorario(linha.segunda.IdHorario, $event)">
-
-                    <span class="marcador"></span>
-
-                  </label>
-
-                </td>
+              </td>
 
 
-                <!-- TERÇA -->
-                <td>
+              <!-- SEGUNDA -->
+              <td>
 
-                  <label class="celula">
+                <label class="celula">
 
-                    <input
-                      type="checkbox"
-                      [checked]="estaSelecionado(linha.terca.IdHorario)"
-                      (change)="alternarHorario(linha.terca.IdHorario, $event)">
+                  <input type="checkbox" [checked]="estaSelecionado(linha.segunda.IdHorario)"
+                    (change)="alternarHorario(linha.segunda.IdHorario, $event)">
 
-                    <span class="marcador"></span>
+                  <span class="marcador"></span>
 
-                  </label>
+                </label>
 
-                </td>
+              </td>
 
 
-                <!-- QUARTA -->
-                <td>
+              <!-- TERÇA -->
+              <td>
 
-                  <label class="celula">
+                <label class="celula">
 
-                    <input
-                      type="checkbox"
-                      [checked]="estaSelecionado(linha.quarta.IdHorario)"
-                      (change)="alternarHorario(linha.quarta.IdHorario, $event)">
+                  <input type="checkbox" [checked]="estaSelecionado(linha.terca.IdHorario)"
+                    (change)="alternarHorario(linha.terca.IdHorario, $event)">
 
-                    <span class="marcador"></span>
+                  <span class="marcador"></span>
 
-                  </label>
+                </label>
 
-                </td>
+              </td>
 
 
-                <!-- QUINTA -->
-                <td>
+              <!-- QUARTA -->
+              <td>
 
-                  <label class="celula">
+                <label class="celula">
 
-                    <input
-                      type="checkbox"
-                      [checked]="estaSelecionado(linha.quinta.IdHorario)"
-                      (change)="alternarHorario(linha.quinta.IdHorario, $event)">
+                  <input type="checkbox" [checked]="estaSelecionado(linha.quarta.IdHorario)"
+                    (change)="alternarHorario(linha.quarta.IdHorario, $event)">
 
-                    <span class="marcador"></span>
+                  <span class="marcador"></span>
 
-                  </label>
+                </label>
 
-                </td>
+              </td>
 
 
-                <!-- SEXTA -->
-                <td>
+              <!-- QUINTA -->
+              <td>
 
-                  <label class="celula">
+                <label class="celula">
 
-                    <input
-                      type="checkbox"
-                      [checked]="estaSelecionado(linha.sexta.IdHorario)"
-                      (change)="alternarHorario(linha.sexta.IdHorario, $event)">
+                  <input type="checkbox" [checked]="estaSelecionado(linha.quinta.IdHorario)"
+                    (change)="alternarHorario(linha.quinta.IdHorario, $event)">
 
-                    <span class="marcador"></span>
+                  <span class="marcador"></span>
 
-                  </label>
+                </label>
 
-                </td>
+              </td>
 
-              </tr>
+
+              <!-- SEXTA -->
+              <td>
+
+                <label class="celula">
+
+                  <input type="checkbox" [checked]="estaSelecionado(linha.sexta.IdHorario)"
+                    (change)="alternarHorario(linha.sexta.IdHorario, $event)">
+
+                  <span class="marcador"></span>
+
+                </label>
+
+              </td>
+
+            </tr>
 
             }
 

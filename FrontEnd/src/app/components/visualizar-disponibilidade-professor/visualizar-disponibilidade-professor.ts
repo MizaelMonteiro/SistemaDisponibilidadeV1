@@ -23,6 +23,7 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
   readonly #router = inject(Router);
   readonly #professorService = inject(ProfessorService);
   readonly #disponibilidadeService = inject(DisponibilidadeService);
+  readonly quantidadeTurnosDisponiveis = signal(0);
 
   professor = signal<Professor | null>(null);
   horariosDisponiveis = signal<Set<number>>(new Set());
@@ -41,9 +42,26 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
     'Sexta-feira',
   ];
 
-  readonly horarios = Array.from({ length: 17 }, (_, i) => ({
-    id: i + 1,
-    hora: `${String(7 + Math.floor((i * 60) / 60)).padStart(2, '0')}:${String((i * 60) % 60).padStart(2, '0')}`,
+  readonly horarios = [
+    '07:00',
+    '07:45',
+    '08:50',
+    '09:35',
+    '10:30',
+    '11:15',
+    '13:00',
+    '13:45',
+    '14:50',
+    '15:35',
+    '16:30',
+    '17:15',
+    '19:00',
+    '19:45',
+    '20:40',
+    '21:25',
+  ].map((hora, index) => ({
+    id: index + 1,
+    hora,
   }));
 
   ngOnInit(): void {
@@ -61,7 +79,6 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
       justificativa: this.#disponibilidadeService.buscarJustificativaProfessor(idProfessor),
     }).subscribe({
       next: ({ professores, disponibilidade, justificativa }) => {
-        
         const professorEncontrado = professores.find(
           (professor) => professor.IdProfessor === idProfessor,
         );
@@ -80,6 +97,7 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
         this.horariosDisponiveis.set(
           new Set(disponibilidade.map((item) => Number(item.IdHorario))),
         );
+        this.calcularTurnosDisponiveis();
 
         this.carregando.set(false);
       },
@@ -98,14 +116,12 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
   }
 
   obterIdHorario(diaIndex: number, horarioIndex: number): number {
-    return diaIndex * 17 + horarioIndex + 1;
+    return diaIndex * 16 + horarioIndex + 1;
   }
 
   voltarParaProfessores(): void {
     this.#router.navigate(['/professores']);
   }
-
-
 
   exportarPDF(): void {
     const professor = this.professor();
@@ -186,18 +202,51 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
       },
     });
 
-    const nomeArquivo = professor.Nome
-      .normalize('NFD')
+    const nomeArquivo = professor.Nome.normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-zA-Z0-9_-]/g, '_');
 
     documento.save(`disponibilidade_${nomeArquivo}.pdf`);
   }
   abrirJustificativa(): void {
-  this.mostrarJustificativa.set(true);
-}
+    this.mostrarJustificativa.set(true);
+  }
 
   fecharJustificativa(): void {
     this.mostrarJustificativa.set(false);
+  }
+
+  private calcularTurnosDisponiveis(): void {
+    const horariosSelecionados = this.horariosDisponiveis();
+
+    let quantidade = 0;
+
+    // Cada dia possui 16 horários:
+    // 6 de manhã, 6 à tarde e 4 à noite.
+    const turnos = [
+      { inicio: 0, fim: 6 },
+      { inicio: 6, fim: 12 },
+      { inicio: 12, fim: 16 },
+    ];
+
+    for (let dia = 0; dia < 5; dia++) {
+      for (const turno of turnos) {
+        let selecionados = 0;
+
+        for (let i = turno.inicio; i < turno.fim; i++) {
+          const idHorario = this.obterIdHorario(dia, i);
+
+          if (horariosSelecionados.has(idHorario)) {
+            selecionados++;
+          }
+        }
+
+        if (selecionados >= 1) {
+          quantidade++;
+        }
+      }
+    }
+
+    this.quantidadeTurnosDisponiveis.set(quantidade);
   }
 }

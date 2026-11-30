@@ -32,10 +32,17 @@
       {{ professor()?.Nome?.charAt(0)?.toUpperCase() }}
     </div>
 
+
     <div>
       <span class="rotulo">Professor selecionado</span>
       <h2>{{ professor()?.Nome }}</h2>
     </div>
+    
+    <div class="informacao-turnos">
+      <span class="rotulo">Turnos disponíveis</span>
+      <strong>{{ quantidadeTurnosDisponiveis() }} de 15</strong>
+    </div>
+
     <button type="button" class="botao-exportar" (click)="exportarPDF()"
       [disabled]="carregando() || !!mensagemErro() || !professor()">
       Exportar PDF
@@ -75,43 +82,63 @@
     </div>
   </section>
 
-  <section class="grade-container">
-    <div class="grade">
-      <div class="celula cabecalho-horario">Horário</div>
+<section class="grade-container">
+  <div class="grade">
+    <div class="celula cabecalho-horario">Horário</div>
 
-      @for (dia of diasSemana; track dia) {
+    @for (dia of diasSemana; track dia) {
       <div class="celula cabecalho-dia">{{ dia }}</div>
+    }
+
+    @for (horario of horarios; track horario.id; let i = $index) {
+
+      @if (i === 0) {
+        <div class="celula divisor-vazio"></div>
+        <div class="celula divisor-turno">MANHÃ</div>
       }
 
-      @for (horario of horarios; track horario.id) {
+      @if (i === 6) {
+        <div class="celula divisor-vazio"></div>
+        <div class="celula divisor-turno">TARDE</div>
+      }
+
+      @if (i === 12) {
+        <div class="celula divisor-vazio"></div>
+        <div class="celula divisor-turno">NOITE</div>
+      }
+
       <div class="celula horario-label">
         {{ horario.hora }}
       </div>
 
       @for (dia of diasSemana; track dia; let diaIndex = $index) {
-      <div class="celula horario-celula" [class.disponivel]="horarioDisponivel(
+        <div
+          class="celula horario-celula"
+          [class.disponivel]="horarioDisponivel(
+            obterIdHorario(diaIndex, horario.id - 1)
+          )"
+          [class.indisponivel]="!horarioDisponivel(
+            obterIdHorario(diaIndex, horario.id - 1)
+          )"
+          [attr.aria-label]="
+            dia + ', ' + horario.hora + ': ' +
+            (horarioDisponivel(
+              obterIdHorario(diaIndex, horario.id - 1)
+            ) ? 'Disponível' : 'Indisponível')
+          "
+        >
+          <span class="texto-celula">
+            {{
+              horarioDisponivel(
                 obterIdHorario(diaIndex, horario.id - 1)
-              )" [class.indisponivel]="!horarioDisponivel(
-                obterIdHorario(diaIndex, horario.id - 1)
-              )" [attr.aria-label]="
-                dia + ', ' + horario.hora + ': ' +
-                (horarioDisponivel(
-                  obterIdHorario(diaIndex, horario.id - 1)
-                ) ? 'Disponível' : 'Indisponível')
-              ">
-        <span class="texto-celula">
-          {{
-          horarioDisponivel(
-          obterIdHorario(diaIndex, horario.id - 1)
-          ) ? 'Disponível' : 'Indisponível'
-          }}
-        </span>
-      </div>
+              ) ? 'Disponível' : 'Indisponível'
+            }}
+          </span>
+        </div>
       }
-      }
-    </div>
-  </section>
-
+    }
+  </div>
+</section>
   <p class="observacao">
     Esta página permite apenas visualizar a disponibilidade.
     Para realizar alterações, utilize a funcionalidade apropriada.

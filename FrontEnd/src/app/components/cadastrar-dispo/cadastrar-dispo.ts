@@ -7,6 +7,8 @@ import { HorariosService } from '../../services/horario-service';
 import { DisponibilidadeService } from '../../services/disponibilidade-service';
 import { UsuariosService } from '../../services/usuarios-service';
 
+import { CONFIGURACAO_DISPONIBILIDADE } from '../../configs/disponibilidade';
+
 interface LinhaHorario {
   hora: string;
   segunda: Horario;
@@ -35,7 +37,8 @@ export class CadastrarDispo implements OnInit {
 
   protected mostrarModalJustificativa = signal(false);
   protected justificativa = signal('');
-  protected quantidadeIndisponivel = signal(0);
+  protected quantidadeTurnosDisponiveis = signal(0);
+  protected mensagemErro = signal('');
 
   ngOnInit(): void {
     this.buscarJustificativa();
@@ -56,29 +59,76 @@ export class CadastrarDispo implements OnInit {
   }
 
   private montarGrade(): void {
-    const horarios = this.horarios();
+    const horarios = [...this.horarios()].sort((a, b) => a.IdHorario - b.IdHorario);
 
     const novasLinhas: LinhaHorario[] = [];
 
-    for (let i = 0; i < 17; i++) {
+    for (let i = 0; i < 16; i++) {
       novasLinhas.push({
         hora: horarios[i].HoraInicio,
 
         segunda: horarios[i],
-
-        terca: horarios[i + 17],
-
-        quarta: horarios[i + 34],
-
-        quinta: horarios[i + 51],
-
-        sexta: horarios[i + 68],
+        terca: horarios[i + 16],
+        quarta: horarios[i + 32],
+        quinta: horarios[i + 48],
+        sexta: horarios[i + 64],
       });
     }
 
     this.linhas.set(novasLinhas);
-
     //console.log('Grade montada:', this.linhas());
+  }
+
+  private analisarTurnos() {
+    const horarios = this.horarios();
+    const selecionados = new Set(this.horariosSelecionados());
+
+    const turnos = new Map<
+      string,
+      {
+        total: number;
+        selecionados: number;
+      }
+    >();
+
+    for (const horario of horarios) {
+      const chave = `${horario.DiaSemana}-${horario.Turno}`;
+
+      if (!turnos.has(chave)) {
+        turnos.set(chave, {
+          total: 0,
+          selecionados: 0,
+        });
+      }
+
+      const turno = turnos.get(chave)!;
+
+      turno.total++;
+
+      if (selecionados.has(horario.IdHorario)) {
+        turno.selecionados++;
+      }
+    }
+
+    let quantidadeDisponivel = 0;
+    let possuiIndisponibilidadeParcial = false;
+
+    for (const turno of turnos.values()) {
+      const disponivel = turno.selecionados >= CONFIGURACAO_DISPONIBILIDADE.MIN_HORARIOS_POR_TURNO;
+
+      if (disponivel) {
+        quantidadeDisponivel++;
+
+        if (turno.selecionados < turno.total) {
+          possuiIndisponibilidadeParcial = true;
+        }
+      }
+    }
+
+    return {
+      quantidadeDisponivel,
+      possuiIndisponibilidadeParcial,
+    };
   }
 
   protected alternarHorario(idHorario: number, evento: Event): void {
@@ -150,46 +200,57 @@ export class CadastrarDispo implements OnInit {
   }
 
   protected verificarDisponibilidade(): void {
-    const horarios = this.horariosSelecionados();
+  this.mensagemErro.set('');
 
-    const quantidadeIndisponivel = 85 - horarios.length;
+  const resultado = this.analisarTurnos();
 
-    if (quantidadeIndisponivel > 0) {
-      this.quantidadeIndisponivel.set(quantidadeIndisponivel);
+  this.quantidadeTurnosDisponiveis.set(
+    resultado.quantidadeDisponivel
+  );
 
-      this.mostrarModalJustificativa.set(true);
+  if (
+    resultado.quantidadeDisponivel <
+    CONFIGURACAO_DISPONIBILIDADE.MIN_TURNOS_SEMANA
+  ) {
+    this.mensagemErro.set(
+      `Você precisa disponibilizar pelo menos ${CONFIGURACAO_DISPONIBILIDADE.MIN_TURNOS_SEMANA} dos 15 turnos semanais. Atualmente, você disponibilizou ${resultado.quantidadeDisponivel}.`
+    );
 
-      return;
-    }
-
-    this.salvarDados('');
+    return;
   }
+
+  if (resultado.possuiIndisponibilidadeParcial) {
+    this.mostrarModalJustificativa.set(true);
+    return;
+  }
+
+  this.salvarDados('');
+}
 
   protected confirmarJustificativa(): void {
-    const texto = this.justificativa().trim();
+  const texto = this.justificativa().trim();
 
-    if (!texto) {
-      return;
-    }
-
-    this.#disponibilidadeService
-      .salvarDisponibilidade(this.horariosSelecionados(), texto)
-      .subscribe({
-        next: (resposta) => {
-          console.log('Disponibilidade salva:', resposta);
-          this.mostrarModalJustificativa.set(false);
-          this.#router.navigate(['/minha-disponibilidade']);
-        },
-
-        error: (erro) => {
-          console.error('Erro ao salvar disponibilidade:', erro);
-        },
-      });
+  if (!texto) {
+    return;
   }
+
+  this.#disponibilidadeService
+    .salvarDisponibilidade(this.horariosSelecionados(), texto)
+    .subscribe({
+      next: (resposta) => {
+        console.log('Disponibilidade salva:', resposta);
+        this.mostrarModalJustificativa.set(false);
+        this.#router.navigate(['/minha-disponibilidade']);
+      },
+
+      error: (erro) => {
+        console.error('Erro ao salvar disponibilidade:', erro);
+      },
+    });
+}
 
   protected cancelarJustificativa(): void {
     this.mostrarModalJustificativa.set(false);
-  
   }
 
   private buscarJustificativa(): void {

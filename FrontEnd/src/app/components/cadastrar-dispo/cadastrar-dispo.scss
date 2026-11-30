@@ -605,3 +605,18 @@
   }
 
 }
+
+.mensagem-erro {
+  padding: 14px 18px;
+  margin-bottom: 20px;
+
+  background: rgba(220, 70, 70, 0.12);
+
+  border: 1px solid var(--cor-erro);
+  border-radius: 9px;
+
+  color: var(--cor-erro);
+
+  font-size: 14px;
+  line-height: 1.5;
+}

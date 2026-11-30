@@ -519,3 +519,43 @@ td:first-child {
 .modal-acoes button:hover {
   background: var(--cor-azul-destaque);
 }
+
+.informacao-turnos {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 18px 22px;
+  border-radius: 8px;
+  background-color: #192235;
+
+  span {
+    font-size: 13px;
+    color: #aab8d0;
+  }
+
+  strong {
+    font-size: 20px;
+    color: #ffffff;
+  }
+}
+
+.divisor-turno {
+  td {
+    padding: 10px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 1px;
+    background-color: #202D46;
+;
+    color: #d6dde6;
+    border-top: 2px solid #29364f;
+    border-bottom: 1px solid #29364f;
+  }
+
+  .celula-vazia {
+    background-color: #202D46;
+    border-top: none;
+    border-bottom: none;
+  }
+}

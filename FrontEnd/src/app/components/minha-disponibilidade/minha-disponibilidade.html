@@ -81,7 +81,10 @@
         </div>
 
       </div>
-
+      <div class="informacao-turnos">
+        <span>Turnos disponíveis</span>
+        <strong>{{ quantidadeTurnosDisponiveis() }} de 15</strong>
+      </div>
 
 
     </section>
@@ -166,8 +169,27 @@
 
           <tbody>
 
-            @for (linha of linhas(); track linha.hora) {
+            @for (linha of linhas(); track linha.hora; let i = $index) {
+            @if (i === 0) {
+            <tr class="divisor-turno">
+              <td class="celula-vazia"></td>
+              <td colspan="5">MANHÃ</td>
+            </tr>
+            }
 
+            @if (i === 6) {
+            <tr class="divisor-turno">
+              <td class="celula-vazia"></td>
+              <td colspan="5">TARDE</td>
+            </tr>
+            }
+
+            @if (i === 12) {
+            <tr class="divisor-turno">
+              <td class="celula-vazia"></td>
+              <td colspan="5">NOITE</td>
+            </tr>
+            }
             <tr>
 
               <td class="hora">

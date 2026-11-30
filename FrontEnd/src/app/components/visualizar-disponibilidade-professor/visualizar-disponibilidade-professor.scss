@@ -275,9 +275,7 @@
   text-align: center;
   font-size: 12px;
 
-  &:nth-child(6n) {
-    border-right: none;
-  }
+
 }
 
 /* Cabeçalho da grade */
@@ -514,4 +512,49 @@
   font-size: 14px;
   margin: 0;
   font-style: italic;
+}
+
+
+/* Indicador de turnos */
+
+.informacao-turnos {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  margin-left: 20px;
+  padding: 10px 16px;
+
+  border: 1px solid #293650;
+  border-radius: 9px;
+
+  background: #202d43;
+
+  strong {
+    color: #6ee7a0;
+    font-size: 20px;
+  }
+}
+
+/* Divisórias dos turnos */
+
+.divisor-vazio {
+  background: #202d43;
+  border-right: none;
+}
+
+.divisor-turno {
+  grid-column: span 5;
+
+  min-height: 36px;
+
+  background: #202d43;
+  color: #dce7ff;
+
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+
+  border-top: 2px solid #34415a;
+  border-bottom: 1px solid #34415a;
 }

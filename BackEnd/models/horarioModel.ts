@@ -1,34 +1,30 @@
 import conexao from "../infraestrutura/conexao.ts";
 
-export class HorarioModel{
-
-
-    listar() {
-        const sql = `
+export class HorarioModel {
+  listar() {
+    const sql = `
         SELECT
-        IdHorario,
-        DiaSemana,
-        HoraInicio
+            IdHorario,
+            DiaSemana,
+            HoraInicio,
+            Turno
         FROM Horario
-        ORDER BY IdHorario;`;
+        ORDER BY IdHorario;
+    `;
 
-        return new Promise((resolve, reject) => {
+    return new Promise((resolve, reject) => {
+      conexao.query(sql, (error, resposta) => {
+        if (error) {
+          console.log("Deu erro no select horarios");
+          reject(error);
+          return;
+        }
 
-            conexao.query(sql, (error, resposta) => {
-
-                if (error) {
-                    console.log("Deu erro no select horarios");
-                    reject(error);
-                    return;
-                }
-
-                console.log("Listar horarios deu certo");
-                resolve(resposta);
-            });
-        });
-    }
-
-
+        console.log("Listar horarios deu certo");
+        resolve(resposta);
+      });
+    });
+  }
 }
 
 export default new HorarioModel();

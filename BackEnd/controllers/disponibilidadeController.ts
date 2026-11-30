@@ -1,6 +1,8 @@
 import disponibilidadeModel from "../models/disponibilidadeModel.ts";
 import professorModel from "../models/professorModel.ts";
 import justificativaDisponibilidadeModel from "../models/justificativaDisponibilidadeModel.ts";
+import horarioModel from "../models/horarioModel.ts";
+import { CONFIGURACAO_DISPONIBILIDADE } from "../models/disponibilidade.ts";
 
 import type { Request, Response } from "express";
 
@@ -47,66 +49,157 @@ export class DisponibilidadeController {
   }
 
   // Método responsável por receber a requisição HTTP
-  async salvarDisponibilidadeProfessor(req: Request, res: Response) {
+async salvarDisponibilidadeProfessor(req: Request, res: Response) {
     try {
-      const usuario: any = req.usuario;
+        const usuario: any = req.usuario;
 
-      const idUsuario = Number(usuario?.idUsuario);
+        const idUsuario = Number(usuario?.idUsuario);
 
-      const { horarios, justificativa } = req.body;
+        const { horarios, justificativa } = req.body;
 
-      if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
-        return res.status(401).json({
-          mensagem: "Usuário não autenticado.",
-        });
-      }
+        if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
+            return res.status(401).json({
+                mensagem: "Usuário não autenticado.",
+            });
+        }
 
-      if (!Array.isArray(horarios)) {
-        return res.status(400).json({
-          mensagem: "Lista de horários inválida.",
-        });
-      }
+        if (!Array.isArray(horarios)) {
+            return res.status(400).json({
+                mensagem: "Lista de horários inválida.",
+            });
+        }
 
-      if (
-        !horarios.every(
-          (id: any) => Number.isInteger(id) && id >= 1 && id <= 85,
-        )
-      ) {
-        return res.status(400).json({
-          mensagem: "Existem horários inválidos na lista.",
-        });
-      }
+        if (!horarios.every(
+            (id: any) => Number.isInteger(id) && id > 0
+        )) {
+            return res.status(400).json({
+                mensagem: "Existem horários inválidos na lista.",
+            });
+        }
 
-      if (typeof justificativa !== "string") {
-        return res.status(400).json({
-          mensagem: "Justificativa inválida.",
-        });
-      }
+        // Impede o envio de IDs duplicados.
+        const horariosUnicos = new Set(horarios);
 
-      const textoJustificativa = justificativa.trim();
+        if (horariosUnicos.size !== horarios.length) {
+            return res.status(400).json({
+                mensagem: "Existem horários duplicados na lista.",
+            });
+        }
 
-      // Se houver horários não selecionados, exige justificativa.
-      if (horarios.length < 85 && textoJustificativa === "") {
-        return res.status(400).json({
-          mensagem: "Informe uma justificativa para os horários indisponíveis.",
-        });
-      }
+        if (typeof justificativa !== "string") {
+            return res.status(400).json({
+                mensagem: "Justificativa inválida.",
+            });
+        }
 
-      const resultado = await this.salvarDisponibilidade(
-        idUsuario,
-        horarios,
-        textoJustificativa,
-      );
+        const textoJustificativa = justificativa.trim();
 
-      return res.status(200).json(resultado);
+        // Consulta os horários cadastrados no banco.
+        const todosHorarios: any = await horarioModel.listar();
+
+        // Verifica se a estrutura possui os 15 turnos esperados.
+        const turnos = new Map<string, {
+            total: number;
+            selecionados: number;
+        }>();
+
+        const idsValidos = new Set<number>();
+
+        for (const horario of todosHorarios) {
+
+            const idHorario = Number(horario.IdHorario);
+
+            idsValidos.add(idHorario);
+
+            const chave = `${horario.DiaSemana}-${horario.Turno}`;
+
+            if (!turnos.has(chave)) {
+                turnos.set(chave, {
+                    total: 0,
+                    selecionados: 0,
+                });
+            }
+
+            const turno = turnos.get(chave)!;
+
+            turno.total++;
+
+            if (horariosUnicos.has(idHorario)) {
+                turno.selecionados++;
+            }
+        }
+
+        // Verifica se todos os IDs enviados existem no banco.
+        if (!horarios.every((id: number) => idsValidos.has(id))) {
+            return res.status(400).json({
+                mensagem: "A lista contém horários que não existem.",
+            });
+        }
+
+        if (turnos.size !== 15) {
+            console.error("Quantidade inesperada de turnos:", turnos.size);
+
+            return res.status(500).json({
+                mensagem: "Não foi possível validar a estrutura dos turnos.",
+            });
+        }
+
+        let quantidadeTurnosDisponiveis = 0;
+        let possuiIndisponibilidadeParcial = false;
+
+        // Analisa cada turno da semana.
+        for (const turno of turnos.values()) {
+
+            const disponivel =
+                turno.selecionados >=
+                CONFIGURACAO_DISPONIBILIDADE.MIN_HORARIOS_POR_TURNO;
+
+            if (disponivel) {
+
+                quantidadeTurnosDisponiveis++;
+
+                // Verifica se existem horários desmarcados
+                // dentro de um turno considerado disponível.
+                if (turno.selecionados < turno.total) {
+                    possuiIndisponibilidadeParcial = true;
+                }
+            }
+        }
+
+        // Verifica o mínimo de turnos disponíveis.
+        if (
+            quantidadeTurnosDisponiveis <
+            CONFIGURACAO_DISPONIBILIDADE.MIN_TURNOS_SEMANA
+        ) {
+            return res.status(400).json({
+                mensagem: `Você precisa disponibilizar pelo menos ${CONFIGURACAO_DISPONIBILIDADE.MIN_TURNOS_SEMANA} dos 15 turnos semanais. Atualmente, você disponibilizou ${quantidadeTurnosDisponiveis}.`,
+            });
+        }
+
+        // Exige justificativa para indisponibilidades parciais.
+        if (possuiIndisponibilidadeParcial && textoJustificativa === "") {
+            return res.status(400).json({
+                mensagem: "Informe uma justificativa para os horários indisponíveis dentro dos turnos selecionados.",
+            });
+        }
+
+        // Salva os dados após todas as validações.
+        const resultado = await this.salvarDisponibilidade(
+            idUsuario,
+            horarios,
+            textoJustificativa,
+        );
+
+        return res.status(200).json(resultado);
+
     } catch (error) {
-      console.error("Erro ao salvar disponibilidade:", error);
+        console.error("Erro ao salvar disponibilidade:", error);
 
-      return res.status(500).json({
-        mensagem: "Erro ao salvar disponibilidade.",
-      });
+        return res.status(500).json({
+            mensagem: "Erro ao salvar disponibilidade.",
+        });
     }
-  }
+}
 
   // Método responsável pelas operações no banco de dados
   salvarDisponibilidade(
