@@ -27,7 +27,7 @@ export class JustificativaDisponibilidadeModel {
    console.log("Consultando justificativa para o professor com ID:", idProfessor);
     const sql = `
             SELECT Justificativa, DataAtualizacao
-            FROM JustificativaDisponibilidade
+            FROM justificativadisponibilidade
             WHERE IdProfessor = ?;
         `;
     
@@ -45,7 +45,7 @@ export class JustificativaDisponibilidadeModel {
 
   remover(idProfessor: number) {
     const sql = `
-        DELETE FROM JustificativaDisponibilidade
+        DELETE FROM justificativadisponibilidade
         WHERE IdProfessor = ?;
     `;
 

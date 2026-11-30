@@ -53,7 +53,7 @@ export class ProfessorModel {
                 p.IdProfessor,
                 p.IdUsuario,
                 p.Ativo
-            FROM Professor p
+            FROM professor p
             WHERE p.IdUsuario = ?
         `;
 
@@ -72,7 +72,7 @@ export class ProfessorModel {
   buscarIdProfessorPorUsuario(idUsuario: number) {
     const sql = `
         SELECT IdProfessor
-        FROM Professor
+        FROM professor
         WHERE IdUsuario = ?;
     `;
 

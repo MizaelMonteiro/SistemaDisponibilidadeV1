@@ -89,7 +89,7 @@ export class UsuariosModel {
   }
 
   atualizar(usuarioAtualizado: UsuarioAtualizacao, id: number) {
-    const sql = "UPDATE Usuario SET ? WHERE IdUsuario = ?";
+    const sql = "UPDATE usuario SET ? WHERE IdUsuario = ?";
 
     return new Promise((resolve, reject) => {
       conexao.query(sql, [usuarioAtualizado, id], (error, resposta) => {
