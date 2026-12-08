@@ -22,8 +22,8 @@
         </p>
 
         <p>
-          Existem horários não selecionados dentro de turnos
-          considerados disponíveis. Informe uma justificativa
+          Existem horários marcados como indisponíveis dentro de turnos
+          que possuem horários disponíveis. Informe uma justificativa
           para essas indisponibilidades.
         </p>
 
@@ -102,6 +102,7 @@
 
 
       <!-- LEGENDA -->
+
       <section class="legenda">
 
         <div class="legenda-item">
@@ -114,8 +115,13 @@
           Não disponível
         </div>
 
+        <div class="legenda-item">
+          <span class="legenda-nao-informado"></span>
+          Não informado
+        </div>
+
         <p>
-          Selecione os períodos em que poderá ministrar aulas.
+          Clique nos horários para alternar entre os três estados.
         </p>
 
       </section>
@@ -163,14 +169,17 @@
               <!-- SEGUNDA -->
               <td>
 
-                <label class="celula">
-
-                  <input type="checkbox" [checked]="estaSelecionado(linha.segunda.IdHorario)"
-                    (change)="alternarHorario(linha.segunda.IdHorario, $event)">
-
+                <button
+                  type="button"
+                  class="celula"
+                  [class.disponivel]="obterEstado(linha.segunda.IdHorario) === 'DISPONIVEL'"
+                  [class.indisponivel]="obterEstado(linha.segunda.IdHorario) === 'INDISPONIVEL'"
+                  [class.nao-informado]="obterEstado(linha.segunda.IdHorario) === 'NAO_INFORMADO'"
+                  [attr.aria-label]="'Segunda-feira, ' + linha.hora + ': ' + obterEstado(linha.segunda.IdHorario)"
+                  (click)="alternarEstado(linha.segunda.IdHorario)"
+                >
                   <span class="marcador"></span>
-
-                </label>
+                </button>
 
               </td>
 
@@ -178,14 +187,17 @@
               <!-- TERÇA -->
               <td>
 
-                <label class="celula">
-
-                  <input type="checkbox" [checked]="estaSelecionado(linha.terca.IdHorario)"
-                    (change)="alternarHorario(linha.terca.IdHorario, $event)">
-
+                <button
+                  type="button"
+                  class="celula"
+                  [class.disponivel]="obterEstado(linha.terca.IdHorario) === 'DISPONIVEL'"
+                  [class.indisponivel]="obterEstado(linha.terca.IdHorario) === 'INDISPONIVEL'"
+                  [class.nao-informado]="obterEstado(linha.terca.IdHorario) === 'NAO_INFORMADO'"
+                  [attr.aria-label]="'Terça-feira, ' + linha.hora + ': ' + obterEstado(linha.terca.IdHorario)"
+                  (click)="alternarEstado(linha.terca.IdHorario)"
+                >
                   <span class="marcador"></span>
-
-                </label>
+                </button>
 
               </td>
 
@@ -193,14 +205,17 @@
               <!-- QUARTA -->
               <td>
 
-                <label class="celula">
-
-                  <input type="checkbox" [checked]="estaSelecionado(linha.quarta.IdHorario)"
-                    (change)="alternarHorario(linha.quarta.IdHorario, $event)">
-
+                <button
+                  type="button"
+                  class="celula"
+                  [class.disponivel]="obterEstado(linha.quarta.IdHorario) === 'DISPONIVEL'"
+                  [class.indisponivel]="obterEstado(linha.quarta.IdHorario) === 'INDISPONIVEL'"
+                  [class.nao-informado]="obterEstado(linha.quarta.IdHorario) === 'NAO_INFORMADO'"
+                  [attr.aria-label]="'Quarta-feira, ' + linha.hora + ': ' + obterEstado(linha.quarta.IdHorario)"
+                  (click)="alternarEstado(linha.quarta.IdHorario)"
+                >
                   <span class="marcador"></span>
-
-                </label>
+                </button>
 
               </td>
 
@@ -208,14 +223,17 @@
               <!-- QUINTA -->
               <td>
 
-                <label class="celula">
-
-                  <input type="checkbox" [checked]="estaSelecionado(linha.quinta.IdHorario)"
-                    (change)="alternarHorario(linha.quinta.IdHorario, $event)">
-
+                <button
+                  type="button"
+                  class="celula"
+                  [class.disponivel]="obterEstado(linha.quinta.IdHorario) === 'DISPONIVEL'"
+                  [class.indisponivel]="obterEstado(linha.quinta.IdHorario) === 'INDISPONIVEL'"
+                  [class.nao-informado]="obterEstado(linha.quinta.IdHorario) === 'NAO_INFORMADO'"
+                  [attr.aria-label]="'Quinta-feira, ' + linha.hora + ': ' + obterEstado(linha.quinta.IdHorario)"
+                  (click)="alternarEstado(linha.quinta.IdHorario)"
+                >
                   <span class="marcador"></span>
-
-                </label>
+                </button>
 
               </td>
 
@@ -223,16 +241,17 @@
               <!-- SEXTA -->
               <td>
 
-                <label class="celula">
-
-                  <input type="checkbox" [checked]="estaSelecionado(linha.sexta.IdHorario)"
-                    (change)="alternarHorario(linha.sexta.IdHorario, $event)">
-
+                <button
+                  type="button"
+                  class="celula"
+                  [class.disponivel]="obterEstado(linha.sexta.IdHorario) === 'DISPONIVEL'"
+                  [class.indisponivel]="obterEstado(linha.sexta.IdHorario) === 'INDISPONIVEL'"
+                  [class.nao-informado]="obterEstado(linha.sexta.IdHorario) === 'NAO_INFORMADO'"
+                  [attr.aria-label]="'Sexta-feira, ' + linha.hora + ': ' + obterEstado(linha.sexta.IdHorario)"
+                  (click)="alternarEstado(linha.sexta.IdHorario)"
+                >
                   <span class="marcador"></span>
-
-                </label>
-
-              </td>
+                </button>
 
             </tr>
 

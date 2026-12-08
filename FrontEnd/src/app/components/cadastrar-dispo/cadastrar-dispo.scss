@@ -167,7 +167,8 @@
 }
 
 .legenda-disponivel,
-.legenda-indisponivel {
+.legenda-indisponivel,
+.legenda-nao-informado {
   width: 17px;
   height: 17px;
 
@@ -181,6 +182,10 @@
 }
 
 .legenda-indisponivel {
+  background: #B94A55;
+}
+
+.legenda-nao-informado {
   background: #293448;
   border: 1px solid #526078;
 }
@@ -284,22 +289,24 @@
 
 /* CÉLULA DE DISPONIBILIDADE */
 
+/* CÉLULA DE DISPONIBILIDADE */
+
 .celula {
   width: 100%;
   height: 58px;
 
   display: flex;
-
   align-items: center;
   justify-content: center;
 
-  cursor: pointer;
-}
+  padding: 0;
 
-.celula input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
+  border: none;
+  background: transparent;
+
+  cursor: pointer;
+
+  transition: background 0.15s;
 }
 
 
@@ -309,10 +316,11 @@
   width: 26px;
   height: 26px;
 
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
   border: 2px solid #526078;
-
   border-radius: 7px;
 
   background: #202D46;
@@ -321,7 +329,49 @@
 }
 
 
-/* HOVER */
+/* ESTADO DISPONÍVEL */
+
+.celula.disponivel .marcador {
+  background: var(--cor-azul);
+  border-color: var(--cor-azul);
+}
+
+.celula.disponivel .marcador::after {
+  content: "✓";
+
+  color: white;
+
+  font-size: 17px;
+  font-weight: bold;
+}
+
+
+/* ESTADO INDISPONÍVEL */
+
+.celula.indisponivel .marcador {
+  background: #B94A55;
+  border-color: #B94A55;
+}
+
+.celula.indisponivel .marcador::after {
+  content: "×";
+
+  color: white;
+
+  font-size: 21px;
+  font-weight: bold;
+}
+
+
+/* ESTADO NÃO INFORMADO */
+
+.celula.nao-informado .marcador {
+  background: #202D46;
+  border-color: #526078;
+}
+
+
+/* INTERAÇÃO */
 
 .celula:hover {
   background: #24334D;
@@ -332,40 +382,12 @@
 }
 
 
-/* SELECIONADO */
-
-.celula input:checked + .marcador {
-  position: relative;
-
-  background: var(--cor-azul);
-
-  border-color: var(--cor-azul);
-}
-
-.celula input:checked + .marcador::after {
-  content: "✓";
-
-  position: absolute;
-
-  left: 50%;
-  top: 50%;
-
-  transform: translate(-50%, -50%);
-
-  color: white;
-
-  font-size: 17px;
-  font-weight: bold;
-}
-
-
 /* FOCO PELO TECLADO */
 
-.celula input:focus-visible + .marcador {
+.celula:focus-visible {
   outline: 2px solid #80A9FF;
-  outline-offset: 3px;
+  outline-offset: -4px;
 }
-
 
 /* MODAL */
 

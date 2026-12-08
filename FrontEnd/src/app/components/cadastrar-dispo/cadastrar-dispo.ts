@@ -9,6 +9,16 @@ import { UsuariosService } from '../../services/usuarios-service';
 
 import { CONFIGURACAO_DISPONIBILIDADE } from '../../configs/disponibilidade';
 
+type EstadoDisponibilidade =
+  | 'DISPONIVEL'
+  | 'INDISPONIVEL'
+  | 'NAO_INFORMADO';
+
+interface Disponibilidade {
+  IdHorario: number;
+  Estado: EstadoDisponibilidade;
+}
+
 interface LinhaHorario {
   hora: string;
   segunda: Horario;
@@ -27,13 +37,14 @@ interface LinhaHorario {
 export class CadastrarDispo implements OnInit {
   readonly #usuariosService = inject(UsuariosService);
   readonly #horariosService = inject(HorariosService);
-
   readonly #disponibilidadeService = inject(DisponibilidadeService);
   readonly #router = inject(Router);
 
   protected horarios = signal<Horario[]>([]);
   protected linhas = signal<LinhaHorario[]>([]);
-  protected horariosSelecionados = signal<number[]>([]);
+
+  // Armazena o estado de cada horário pelo seu ID.
+  protected estadosHorarios = signal<Record<number, EstadoDisponibilidade>>({});
 
   protected mostrarModalJustificativa = signal(false);
   protected justificativa = signal('');
@@ -42,13 +53,11 @@ export class CadastrarDispo implements OnInit {
 
   ngOnInit(): void {
     this.buscarJustificativa();
+
     this.#horariosService.obterTodos().subscribe({
       next: (horarios) => {
-        //console.log('Horários recebidos:', horarios);
-
         this.horarios.set(horarios);
         this.montarGrade();
-
         this.buscarDisponibilidade();
       },
 
@@ -59,14 +68,21 @@ export class CadastrarDispo implements OnInit {
   }
 
   private montarGrade(): void {
-    const horarios = [...this.horarios()].sort((a, b) => a.IdHorario - b.IdHorario);
+    const horarios = [...this.horarios()].sort(
+      (a, b) => a.IdHorario - b.IdHorario
+    );
+
+    if (horarios.length !== 80) {
+      console.error('Quantidade inesperada de horários:', horarios.length);
+      this.mensagemErro.set('Não foi possível montar a grade de horários.');
+      return;
+    }
 
     const novasLinhas: LinhaHorario[] = [];
 
     for (let i = 0; i < 16; i++) {
       novasLinhas.push({
         hora: horarios[i].HoraInicio,
-
         segunda: horarios[i],
         terca: horarios[i + 16],
         quarta: horarios[i + 32],
@@ -76,18 +92,51 @@ export class CadastrarDispo implements OnInit {
     }
 
     this.linhas.set(novasLinhas);
-    //console.log('Grade montada:', this.linhas());
   }
 
+  // Retorna o estado atual de um horário.
+  protected obterEstado(idHorario: number): EstadoDisponibilidade {
+    return this.estadosHorarios()[idHorario] ?? 'NAO_INFORMADO';
+  }
+
+  // Alterna entre os três estados.
+  protected alternarEstado(idHorario: number): void {
+    const estados = this.estadosHorarios();
+
+    const estadoAtual = this.obterEstado(idHorario);
+
+    let novoEstado: EstadoDisponibilidade;
+
+    switch (estadoAtual) {
+      case 'NAO_INFORMADO':
+        novoEstado = 'DISPONIVEL';
+        break;
+
+      case 'DISPONIVEL':
+        novoEstado = 'INDISPONIVEL';
+        break;
+
+      case 'INDISPONIVEL':
+        novoEstado = 'NAO_INFORMADO';
+        break;
+    }
+
+    this.estadosHorarios.set({
+      ...estados,
+      [idHorario]: novoEstado,
+    });
+  }
+
+  // Analisa os estados dos horários e contabiliza os turnos.
   private analisarTurnos() {
     const horarios = this.horarios();
-    const selecionados = new Set(this.horariosSelecionados());
+    const estados = this.estadosHorarios();
 
     const turnos = new Map<
       string,
       {
-        total: number;
-        selecionados: number;
+        disponiveis: number;
+        indisponiveis: number;
       }
     >();
 
@@ -96,17 +145,21 @@ export class CadastrarDispo implements OnInit {
 
       if (!turnos.has(chave)) {
         turnos.set(chave, {
-          total: 0,
-          selecionados: 0,
+          disponiveis: 0,
+          indisponiveis: 0,
         });
       }
 
       const turno = turnos.get(chave)!;
 
-      turno.total++;
+      const estado = estados[horario.IdHorario] ?? 'NAO_INFORMADO';
 
-      if (selecionados.has(horario.IdHorario)) {
-        turno.selecionados++;
+      if (estado === 'DISPONIVEL') {
+        turno.disponiveis++;
+      }
+
+      if (estado === 'INDISPONIVEL') {
+        turno.indisponiveis++;
       }
     }
 
@@ -114,12 +167,14 @@ export class CadastrarDispo implements OnInit {
     let possuiIndisponibilidadeParcial = false;
 
     for (const turno of turnos.values()) {
-      const disponivel = turno.selecionados >= CONFIGURACAO_DISPONIBILIDADE.MIN_HORARIOS_POR_TURNO;
+      const disponivel =
+        turno.disponiveis >=
+        CONFIGURACAO_DISPONIBILIDADE.MIN_HORARIOS_POR_TURNO;
 
       if (disponivel) {
         quantidadeDisponivel++;
 
-        if (turno.selecionados < turno.total) {
+        if (turno.indisponiveis > 0) {
           possuiIndisponibilidadeParcial = true;
         }
       }
@@ -131,44 +186,47 @@ export class CadastrarDispo implements OnInit {
     };
   }
 
-  protected alternarHorario(idHorario: number, evento: Event): void {
-    const checkbox = evento.target as HTMLInputElement;
+  // Inicializa todos os horários como não informados.
+  private inicializarEstados(): void {
+    const estados: Record<number, EstadoDisponibilidade> = {};
 
-    const selecionados = this.horariosSelecionados();
-
-    if (checkbox.checked) {
-      this.horariosSelecionados.set([...selecionados, idHorario]);
-    } else {
-      this.horariosSelecionados.set(selecionados.filter((id) => id !== idHorario));
+    for (const horario of this.horarios()) {
+      estados[horario.IdHorario] = 'NAO_INFORMADO';
     }
 
-    console.log('Horários selecionados:', this.horariosSelecionados());
+    this.estadosHorarios.set(estados);
   }
 
-  protected estaSelecionado(idHorario: number): boolean {
-    return this.horariosSelecionados().includes(idHorario);
-  }
-
-  protected limparSelecao(): void {
-    this.horariosSelecionados.set([]);
-
-    console.log('Seleção limpa');
-  }
-
+  // Consulta os estados já cadastrados.
   private buscarDisponibilidade(): void {
     this.#disponibilidadeService.buscarDisponibilidade().subscribe({
       next: (disponibilidades) => {
         console.log('Disponibilidades recebidas:', disponibilidades);
 
-        const horarios = disponibilidades.map((disponibilidade) => disponibilidade.IdHorario);
+        this.inicializarEstados();
 
-        this.horariosSelecionados.set(horarios);
+        const estados = { ...this.estadosHorarios() };
+
+        for (const disponibilidade of disponibilidades) {
+          estados[disponibilidade.IdHorario] =
+            disponibilidade.Estado ?? 'NAO_INFORMADO';
+        }
+
+        this.estadosHorarios.set(estados);
       },
 
       error: (erro) => {
         console.error('Erro ao buscar disponibilidade:', erro);
       },
     });
+  }
+
+  // Prepara todos os 80 horários para envio ao Backend.
+  private prepararDisponibilidades(): Disponibilidade[] {
+    return this.horarios().map((horario) => ({
+      IdHorario: horario.IdHorario,
+      Estado: this.obterEstado(horario.IdHorario),
+    }));
   }
 
   protected salvarDisponibilidade(): void {
@@ -178,15 +236,17 @@ export class CadastrarDispo implements OnInit {
   get estaLogado() {
     return localStorage.getItem('token') !== null;
   }
+
   logout() {
-    console.log('Você fez logout eu acho');
     this.#usuariosService.logout();
-    console.log('Você fez logout');
   }
 
+  // Envia os horários e a justificativa.
   private salvarDados(justificativa: string): void {
+    const disponibilidades = this.prepararDisponibilidades();
+
     this.#disponibilidadeService
-      .salvarDisponibilidade(this.horariosSelecionados(), justificativa)
+      .salvarDisponibilidade(disponibilidades, justificativa)
       .subscribe({
         next: (resposta) => {
           console.log('Disponibilidade salva:', resposta);
@@ -199,55 +259,45 @@ export class CadastrarDispo implements OnInit {
       });
   }
 
+  // Verifica as regras antes de salvar.
   protected verificarDisponibilidade(): void {
-  this.mensagemErro.set('');
+    this.mensagemErro.set('');
 
-  const resultado = this.analisarTurnos();
+    const resultado = this.analisarTurnos();
 
-  this.quantidadeTurnosDisponiveis.set(
-    resultado.quantidadeDisponivel
-  );
-
-  if (
-    resultado.quantidadeDisponivel <
-    CONFIGURACAO_DISPONIBILIDADE.MIN_TURNOS_SEMANA
-  ) {
-    this.mensagemErro.set(
-      `Você precisa disponibilizar pelo menos ${CONFIGURACAO_DISPONIBILIDADE.MIN_TURNOS_SEMANA} dos 15 turnos semanais. Atualmente, você disponibilizou ${resultado.quantidadeDisponivel}.`
+    this.quantidadeTurnosDisponiveis.set(
+      resultado.quantidadeDisponivel
     );
 
-    return;
-  }
+    if (
+      resultado.quantidadeDisponivel <
+      CONFIGURACAO_DISPONIBILIDADE.MIN_TURNOS_SEMANA
+    ) {
+      this.mensagemErro.set(
+        `Você precisa disponibilizar pelo menos ${CONFIGURACAO_DISPONIBILIDADE.MIN_TURNOS_SEMANA} dos 15 turnos semanais. Atualmente, você disponibilizou ${resultado.quantidadeDisponivel}.`
+      );
 
-  if (resultado.possuiIndisponibilidadeParcial) {
-    this.mostrarModalJustificativa.set(true);
-    return;
-  }
+      return;
+    }
 
-  this.salvarDados('');
-}
+    if (resultado.possuiIndisponibilidadeParcial) {
+      this.mostrarModalJustificativa.set(true);
+      return;
+    }
+
+    this.salvarDados('');
+  }
 
   protected confirmarJustificativa(): void {
-  const texto = this.justificativa().trim();
+    const texto = this.justificativa().trim();
 
-  if (!texto) {
-    return;
+    if (!texto) {
+      return;
+    }
+
+    this.salvarDados(texto);
+    this.mostrarModalJustificativa.set(false);
   }
-
-  this.#disponibilidadeService
-    .salvarDisponibilidade(this.horariosSelecionados(), texto)
-    .subscribe({
-      next: (resposta) => {
-        console.log('Disponibilidade salva:', resposta);
-        this.mostrarModalJustificativa.set(false);
-        this.#router.navigate(['/minha-disponibilidade']);
-      },
-
-      error: (erro) => {
-        console.error('Erro ao salvar disponibilidade:', erro);
-      },
-    });
-}
 
   protected cancelarJustificativa(): void {
     this.mostrarModalJustificativa.set(false);
@@ -258,10 +308,15 @@ export class CadastrarDispo implements OnInit {
       next: (resposta) => {
         this.justificativa.set(resposta?.Justificativa || '');
       },
+
       error: (erro) => {
         console.error('Erro ao buscar justificativa:', erro);
-        console.error('Mensagem do backend:', erro.error);
       },
     });
+  }
+  protected limparSelecao(): void {
+    this.inicializarEstados();
+
+    console.log('Todos os horários foram definidos como não informados.');
   }
 }

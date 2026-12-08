@@ -1,7 +1,15 @@
+export type EstadoDisponibilidade =
+    | "DISPONIVEL"
+    | "INDISPONIVEL"
+    | "NAO_INFORMADO";
+
+
 export interface DisponibilidadeCriacao {
     IdProfessor: number;
     IdHorario: number;
+    Estado: EstadoDisponibilidade;
 }
+
 
 export const CONFIGURACAO_DISPONIBILIDADE = {
     MIN_TURNOS_SEMANA: 8,

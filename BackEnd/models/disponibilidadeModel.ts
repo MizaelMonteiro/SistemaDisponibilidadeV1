@@ -9,7 +9,8 @@ export class DisponibilidadeModel {
             SELECT
                 d.IdDisponibilidade,
                 d.IdProfessor,
-                d.IdHorario
+                d.IdHorario,
+                d.Estado
             FROM disponibilidade d
             WHERE d.IdProfessor = ?;
         `;
@@ -33,8 +34,6 @@ export class DisponibilidadeModel {
             );
         });
     }
-
-    
 
 
     limparDisponibilidadeProfessor(idProfessor: number) {
@@ -69,9 +68,9 @@ export class DisponibilidadeModel {
 
         const sql = `
             INSERT INTO disponibilidade
-                (IdProfessor, IdHorario)
+                (IdProfessor, IdHorario, Estado)
             VALUES
-                (?, ?);
+                (?, ?, ?);
         `;
 
         return new Promise((resolve, reject) => {
@@ -80,12 +79,13 @@ export class DisponibilidadeModel {
                 sql,
                 [
                     disponibilidade.IdProfessor,
-                    disponibilidade.IdHorario
+                    disponibilidade.IdHorario,
+                    disponibilidade.Estado
                 ],
                 (error, resposta) => {
 
                     if (error) {
-                        console.log("Deu erro no insert disponibilidade:",error);
+                        console.log("Deu erro no insert disponibilidade:", error);
                         reject(error);
                         return;
                     }
@@ -99,19 +99,23 @@ export class DisponibilidadeModel {
 
 
     cadastrarDisponibilidades(
-        idProfessor: number,
-        horarios: number[]
+        disponibilidades: DisponibilidadeCriacao[]
     ) {
+
+        if (disponibilidades.length === 0) {
+            return Promise.resolve(null);
+        }
 
         const sql = `
             INSERT INTO disponibilidade
-                (IdProfessor, IdHorario)
-            VALUES ?
+                (IdProfessor, IdHorario, Estado)
+            VALUES ?;
         `;
 
-        const valores = horarios.map(idHorario => [
-            idProfessor,
-            idHorario
+        const valores = disponibilidades.map(disponibilidade => [
+            disponibilidade.IdProfessor,
+            disponibilidade.IdHorario,
+            disponibilidade.Estado
         ]);
 
         return new Promise((resolve, reject) => {
