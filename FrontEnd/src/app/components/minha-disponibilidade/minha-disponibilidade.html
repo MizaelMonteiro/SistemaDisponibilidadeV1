@@ -52,7 +52,7 @@
         </div>
 
       </div>
-
+<!--
       <div class="informacao-professor">
 
         <div class="informacao-icone">
@@ -67,7 +67,7 @@
         </div>
 
       </div>
-
+-->
       <div class="informacao-professor informacao-justificativa" (click)="abrirJustificativa();" role="button"
         tabindex="0" (keydown.enter)="abrirJustificativa()">
 
@@ -147,8 +147,12 @@
             Indisponível
           </span>
 
-        </div>
+          <span>
+            <i class="legenda-nao-informado"></i>
+            Não informado
+          </span>
 
+        </div>
       </div>
 
 
@@ -197,59 +201,97 @@
               </td>
 
               <td>
-                <span class="status" [class.disponivel]="estaDisponivel(linha.segunda.IdHorario)"
-                  [class.indisponivel]="!estaDisponivel(linha.segunda.IdHorario)">
+                <span
+                  class="status"
+                  [class.disponivel]="obterEstado(linha.segunda.IdHorario) === 'DISPONIVEL'"
+                  [class.indisponivel]="obterEstado(linha.segunda.IdHorario) === 'INDISPONIVEL'"
+                  [class.nao-informado]="obterEstado(linha.segunda.IdHorario) === 'NAO_INFORMADO'"
+                >
+                  {{
+                    obterEstado(linha.segunda.IdHorario) === 'DISPONIVEL'
+                      ? 'Disponível'
+                      : obterEstado(linha.segunda.IdHorario) === 'INDISPONIVEL'
+                        ? 'Indisponível'
+                        : 'Não informado'
+                  }}
+                </span>
+              </td>
 
-                  {{ estaDisponivel(linha.segunda.IdHorario)
-                  ? 'Disponível'
-                  : 'Indisponível' }}
 
+               <td>
+                <span
+                  class="status"
+                  [class.disponivel]="obterEstado(linha.terca.IdHorario) === 'DISPONIVEL'"
+                  [class.indisponivel]="obterEstado(linha.terca.IdHorario) === 'INDISPONIVEL'"
+                  [class.nao-informado]="obterEstado(linha.terca.IdHorario) === 'NAO_INFORMADO'"
+                >
+                  {{
+                    obterEstado(linha.terca.IdHorario) === 'DISPONIVEL'
+                      ? 'Disponível'
+                      : obterEstado(linha.terca.IdHorario) === 'INDISPONIVEL'
+                        ? 'Indisponível'
+                        : 'Não informado'
+                  }}
+                </span>
+              </td>
+              
+               <td>
+                <span
+                  class="status"
+                  [class.disponivel]="obterEstado(linha.quarta.IdHorario) === 'DISPONIVEL'"
+                  [class.indisponivel]="obterEstado(linha.quarta.IdHorario) === 'INDISPONIVEL'"
+                  [class.nao-informado]="obterEstado(linha.quarta.IdHorario) === 'NAO_INFORMADO'"
+                >
+                  {{
+                    obterEstado(linha.quarta.IdHorario) === 'DISPONIVEL'
+                      ? 'Disponível'
+                      : obterEstado(linha.quarta.IdHorario) === 'INDISPONIVEL'
+                        ? 'Indisponível'
+                        : 'Não informado'
+                  }}
                 </span>
               </td>
 
               <td>
-                <span class="status" [class.disponivel]="estaDisponivel(linha.terca.IdHorario)"
-                  [class.indisponivel]="!estaDisponivel(linha.terca.IdHorario)">
-
-                  {{ estaDisponivel(linha.terca.IdHorario)
-                  ? 'Disponível'
-                  : 'Indisponível' }}
-
+                <span
+                  class="status"
+                  [class.disponivel]="obterEstado(linha.quinta.IdHorario) === 'DISPONIVEL'"
+                  [class.indisponivel]="obterEstado(linha.quinta.IdHorario) === 'INDISPONIVEL'"
+                  [class.nao-informado]="obterEstado(linha.quinta.IdHorario) === 'NAO_INFORMADO'"
+                >
+                  {{
+                    obterEstado(linha.quinta.IdHorario) === 'DISPONIVEL'
+                      ? 'Disponível'
+                      : obterEstado(linha.quinta.IdHorario) === 'INDISPONIVEL'
+                        ? 'Indisponível'
+                        : 'Não informado'
+                  }}
                 </span>
               </td>
 
-              <td>
-                <span class="status" [class.disponivel]="estaDisponivel(linha.quarta.IdHorario)"
-                  [class.indisponivel]="!estaDisponivel(linha.quarta.IdHorario)">
 
-                  {{ estaDisponivel(linha.quarta.IdHorario)
-                  ? 'Disponível'
-                  : 'Indisponível' }}
-
+                             <td>
+                <span
+                  class="status"
+                  [class.disponivel]="obterEstado(linha.sexta.IdHorario) === 'DISPONIVEL'"
+                  [class.indisponivel]="obterEstado(linha.sexta.IdHorario) === 'INDISPONIVEL'"
+                  [class.nao-informado]="obterEstado(linha.sexta.IdHorario) === 'NAO_INFORMADO'"
+                >
+                  {{
+                    obterEstado(linha.sexta.IdHorario) === 'DISPONIVEL'
+                      ? 'Disponível'
+                      : obterEstado(linha.sexta.IdHorario) === 'INDISPONIVEL'
+                        ? 'Indisponível'
+                        : 'Não informado'
+                  }}
                 </span>
               </td>
 
-              <td>
-                <span class="status" [class.disponivel]="estaDisponivel(linha.quinta.IdHorario)"
-                  [class.indisponivel]="!estaDisponivel(linha.quinta.IdHorario)">
 
-                  {{ estaDisponivel(linha.quinta.IdHorario)
-                  ? 'Disponível'
-                  : 'Indisponível' }}
 
-                </span>
-              </td>
 
-              <td>
-                <span class="status" [class.disponivel]="estaDisponivel(linha.sexta.IdHorario)"
-                  [class.indisponivel]="!estaDisponivel(linha.sexta.IdHorario)">
 
-                  {{ estaDisponivel(linha.sexta.IdHorario)
-                  ? 'Disponível'
-                  : 'Indisponível' }}
 
-                </span>
-              </td>
 
             </tr>
 

@@ -8,6 +8,8 @@ import { ProfessorService } from '../../services/professor-service';
 import { UsuariosService } from '../../services/usuarios-service';
 import { CONFIGURACAO_DISPONIBILIDADE } from '../../configs/disponibilidade';
 
+import { EstadoDisponibilidade } from '../../services/disponibilidade';
+
 import { jsPDF } from 'jspdf';
 import { autoTable } from 'jspdf-autotable';
 
@@ -34,7 +36,8 @@ export class MinhaDisponibilidade implements OnInit {
 
   protected nomeProfessor = signal('');
   protected linhas = signal<LinhaHorario[]>([]);
-  protected horariosSelecionados = signal<number[]>([]);
+
+  protected estadosHorarios = signal<Record<number, EstadoDisponibilidade>>({});
 
   protected mostrarJustificativa = signal(false);
   protected justificativa = signal('');
@@ -70,7 +73,16 @@ export class MinhaDisponibilidade implements OnInit {
   }
 
   private montarGrade(horarios: Horario[]): void {
-    const horariosOrdenados = [...horarios].sort((a, b) => a.IdHorario - b.IdHorario);
+    const horariosOrdenados = [...horarios].sort(
+      (a, b) => a.IdHorario - b.IdHorario
+    );
+
+    if (horariosOrdenados.length !== 80) {
+      console.error(
+        `Quantidade inesperada de horários: ${horariosOrdenados.length}. Esperado: 80.`
+      );
+      return;
+    }
 
     const novasLinhas: LinhaHorario[] = [];
 
@@ -91,9 +103,14 @@ export class MinhaDisponibilidade implements OnInit {
   private buscarDisponibilidade(): void {
     this.#disponibilidadeService.buscarDisponibilidade().subscribe({
       next: (disponibilidades) => {
-        const horarios = disponibilidades.map((disponibilidade) => disponibilidade.IdHorario);
+        const estados: Record<number, EstadoDisponibilidade> = {};
 
-        this.horariosSelecionados.set(horarios);
+        for (const disponibilidade of disponibilidades) {
+          estados[disponibilidade.IdHorario] = disponibilidade.Estado;
+        }
+
+        this.estadosHorarios.set(estados);
+
         this.atualizarQuantidadeTurnosDisponiveis();
       },
 
@@ -103,88 +120,40 @@ export class MinhaDisponibilidade implements OnInit {
     });
   }
 
-  protected estaDisponivel(idHorario: number): boolean {
-    return this.horariosSelecionados().includes(idHorario);
+  protected obterEstado(idHorario: number): EstadoDisponibilidade {
+    return this.estadosHorarios()[idHorario] ?? 'NAO_INFORMADO';
   }
-  get estaLogado() {
-    return localStorage.getItem('token') !== null;
+
+  private atualizarQuantidadeTurnosDisponiveis(): void {
+    const turnos = new Map<string, number>();
+
+    for (const horario of this.horarios()) {
+      const chave = `${horario.DiaSemana}-${horario.Turno}`;
+
+      if (this.obterEstado(horario.IdHorario) === 'DISPONIVEL') {
+        turnos.set(chave, (turnos.get(chave) ?? 0) + 1);
+      }
+    }
+
+    let quantidadeDisponivel = 0;
+
+    for (const quantidade of turnos.values()) {
+      if (
+        quantidade >= CONFIGURACAO_DISPONIBILIDADE.MIN_HORARIOS_POR_TURNO
+      ) {
+        quantidadeDisponivel++;
+      }
+    }
+
+    this.quantidadeTurnosDisponiveis.set(quantidadeDisponivel);
   }
-  logout() {
-    console.log('Você fez logout eu acho');
-    this.#usuariosService.logout();
-    console.log('Você fez logout');
+
+  protected abrirJustificativa(): void {
+    this.mostrarJustificativa.set(true);
   }
-  protected exportarPDF(): void {
-    const documento = new jsPDF({
-      orientation: 'landscape',
-      unit: 'mm',
-      format: 'a4',
-    });
 
-    documento.setFontSize(18);
-    documento.text('Minha disponibilidade semanal', 14, 18);
-
-    documento.setFontSize(11);
-    documento.text(`Professor: ${this.nomeProfessor()}`, 14, 27);
-
-    const cabecalho = [
-      ['Horário', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira'],
-    ];
-
-    const corpo = this.linhas().map((linha) => {
-      return [
-        linha.hora,
-        this.estaDisponivel(linha.segunda.IdHorario) ? 'Disponível' : 'Indisponível',
-        this.estaDisponivel(linha.terca.IdHorario) ? 'Disponível' : 'Indisponível',
-        this.estaDisponivel(linha.quarta.IdHorario) ? 'Disponível' : 'Indisponível',
-        this.estaDisponivel(linha.quinta.IdHorario) ? 'Disponível' : 'Indisponível',
-        this.estaDisponivel(linha.sexta.IdHorario) ? 'Disponível' : 'Indisponível',
-      ];
-    });
-
-    autoTable(documento, {
-      head: cabecalho,
-      body: corpo,
-      startY: 34,
-      theme: 'grid',
-
-      styles: {
-        fontSize: 9,
-        halign: 'center',
-        cellPadding: 3,
-      },
-
-      headStyles: {
-        fillColor: [36, 87, 167],
-        textColor: 255,
-        fontStyle: 'bold',
-      },
-
-      columnStyles: {
-        0: {
-          fontStyle: 'bold',
-          cellWidth: 25,
-        },
-      },
-
-      didParseCell: (dados) => {
-        if (dados.section === 'body' && dados.column.index > 0) {
-          if (dados.cell.raw === 'Disponível') {
-            dados.cell.styles.fillColor = [220, 252, 231];
-            dados.cell.styles.textColor = [22, 101, 52];
-          } else {
-            dados.cell.styles.fillColor = [243, 244, 246];
-            dados.cell.styles.textColor = [107, 114, 128];
-          }
-        }
-      },
-    });
-
-    const nomeArquivo = this.nomeProfessor()
-      .trim()
-      .replace(/[^a-zA-Z0-9À-ÿ_-]+/g, '_');
-
-    documento.save(`minha_disponibilidade_${nomeArquivo || 'professor'}.pdf`);
+  protected fecharJustificativa(): void {
+    this.mostrarJustificativa.set(false);
   }
 
   private buscarJustificativa(): void {
@@ -199,43 +168,161 @@ export class MinhaDisponibilidade implements OnInit {
     });
   }
 
-  protected abrirJustificativa(): void {
-    this.mostrarJustificativa.set(true);
+  protected get estaLogado(): boolean {
+    return localStorage.getItem('token') !== null;
   }
 
-  protected fecharJustificativa(): void {
-    this.mostrarJustificativa.set(false);
+  protected logout(): void {
+    this.#usuariosService.logout();
   }
 
-  private atualizarQuantidadeTurnosDisponiveis(): void {
-    const turnos = new Map<string, { total: number; selecionados: number }>();
+  protected exportarPDF(): void {
+    const documento = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      format: 'a4',
+    });
 
-    for (const horario of this.horarios()) {
-      const chave = `${horario.DiaSemana}-${horario.Turno}`;
+    documento.setFontSize(18);
+    documento.text('Minha disponibilidade semanal', 8, 12);
 
-      if (!turnos.has(chave)) {
-        turnos.set(chave, {
-          total: 0,
-          selecionados: 0,
-        });
+    documento.setFontSize(12);
+    documento.text(`Professor: ${this.nomeProfessor()}`, 8, 20);
+
+    const cabecalho = [
+      [
+        'Horário',
+        'Segunda-feira',
+        'Terça-feira',
+        'Quarta-feira',
+        'Quinta-feira',
+        'Sexta-feira',
+      ],
+    ];
+
+    const obterTextoEstado = (idHorario: number): string => {
+      const estado = this.obterEstado(idHorario);
+
+      switch (estado) {
+        case 'DISPONIVEL':
+          return 'Disponível';
+
+        case 'INDISPONIVEL':
+          return 'Indisponível';
+
+        default:
+          return 'Não informado';
       }
+    };
 
-      const turno = turnos.get(chave)!;
-      turno.total++;
+    const corpo = this.linhas().map((linha) => [
+      linha.hora,
+      obterTextoEstado(linha.segunda.IdHorario),
+      obterTextoEstado(linha.terca.IdHorario),
+      obterTextoEstado(linha.quarta.IdHorario),
+      obterTextoEstado(linha.quinta.IdHorario),
+      obterTextoEstado(linha.sexta.IdHorario),
+    ]);
 
-      if (this.horariosSelecionados().includes(horario.IdHorario)) {
-        turno.selecionados++;
+    autoTable(documento, {
+      head: cabecalho,
+      body: corpo,
+      startY: 24,
+      theme: 'grid',
+
+      pageBreak: 'avoid',
+      rowPageBreak: 'avoid',
+
+      margin: {
+        top: 22,
+        right: 8,
+        bottom: 8,
+        left: 8,
+      },
+
+      styles: {
+        fontSize: 9,
+        halign: 'center',
+        valign: 'middle',
+        cellPadding: 2,
+        minCellHeight: 7,
+      },
+
+      headStyles: {
+        fillColor: [36, 87, 167],
+        textColor: 255,
+        fontStyle: 'bold',
+      },
+
+      columnStyles: {
+        0: {
+          fontStyle: 'bold',
+          cellWidth: 20,
+        },
+      },
+
+      didParseCell: (dados) => {
+        if (dados.section !== 'body' || dados.column.index === 0) {
+          return;
+        }
+
+        switch (dados.cell.raw) {
+          case 'Disponível':
+            dados.cell.styles.fillColor = [220, 252, 231];
+            dados.cell.styles.textColor = [22, 101, 52];
+            break;
+
+          case 'Indisponível':
+            dados.cell.styles.fillColor = [254, 226, 226];
+            dados.cell.styles.textColor = [153, 27, 27];
+            break;
+
+          default:
+            dados.cell.styles.fillColor = [243, 244, 246];
+            dados.cell.styles.textColor = [107, 114, 128];
+        }
+      },
+    });
+
+    
+    const justificativa = this.justificativa().trim();
+
+    if (justificativa) {
+      const finalY =
+        (documento as jsPDF & {
+          lastAutoTable?: { finalY: number };
+        }).lastAutoTable?.finalY ?? 22;
+
+      const alturaPagina = documento.internal.pageSize.getHeight();
+      const larguraPagina = documento.internal.pageSize.getWidth();
+
+      const linhasJustificativa = documento.splitTextToSize(
+        justificativa,
+        larguraPagina - 16
+      );
+
+      const alturaTexto = linhasJustificativa.length * 3.5;
+      const posicaoY = finalY + 5;
+
+      if (posicaoY + 8 + alturaTexto <= alturaPagina - 8) {
+        documento.setFontSize(8);
+        documento.setFont('helvetica', 'bold');
+        documento.text('Justificativa dos horários indisponíveis:', 8, posicaoY);
+
+        documento.setFont('helvetica', 'normal');
+        documento.text(linhasJustificativa, 8, posicaoY + 5);
       }
     }
 
-    let quantidadeDisponivel = 0;
 
-    for (const turno of turnos.values()) {
-      if (turno.selecionados >= CONFIGURACAO_DISPONIBILIDADE.MIN_HORARIOS_POR_TURNO) {
-        quantidadeDisponivel++;
-      }
-    }
 
-    this.quantidadeTurnosDisponiveis.set(quantidadeDisponivel);
+
+    const nomeArquivo = this.nomeProfessor()
+      .trim()
+      .replace(/[^a-zA-Z0-9À-ÿ_-]+/g, '_');
+
+    documento.save(
+      `minha_disponibilidade_${nomeArquivo || 'professor'}.pdf`
+    );
   }
 }

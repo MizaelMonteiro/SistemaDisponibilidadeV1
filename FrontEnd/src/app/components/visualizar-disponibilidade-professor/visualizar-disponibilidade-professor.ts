@@ -7,7 +7,9 @@ import { ProfessorService } from '../../services/professor-service';
 import { DisponibilidadeService } from '../../services/disponibilidade-service';
 
 import type { Professor } from '../../services/professor';
-import type { Disponibilidade } from '../../services/disponibilidade';
+import type { EstadoDisponibilidade } from '../../services/disponibilidade';
+
+import { CONFIGURACAO_DISPONIBILIDADE } from '../../configs/disponibilidade';
 
 import { jsPDF } from 'jspdf';
 import { autoTable } from 'jspdf-autotable';
@@ -23,10 +25,12 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
   readonly #router = inject(Router);
   readonly #professorService = inject(ProfessorService);
   readonly #disponibilidadeService = inject(DisponibilidadeService);
+
   readonly quantidadeTurnosDisponiveis = signal(0);
 
   professor = signal<Professor | null>(null);
-  horariosDisponiveis = signal<Set<number>>(new Set());
+
+  estadosHorarios = signal<Record<number, EstadoDisponibilidade>>({});
 
   carregando = signal(true);
   mensagemErro = signal('');
@@ -65,7 +69,9 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
   }));
 
   ngOnInit(): void {
-    const idProfessor = Number(this.#route.snapshot.paramMap.get('idProfessor'));
+    const idProfessor = Number(
+      this.#route.snapshot.paramMap.get('idProfessor')
+    );
 
     if (!Number.isInteger(idProfessor) || idProfessor <= 0) {
       this.mensagemErro.set('O identificador do professor é inválido.');
@@ -75,16 +81,16 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
 
     forkJoin({
       professores: this.#professorService.buscarTodosProfessores(),
-      disponibilidade: this.#disponibilidadeService.buscarDisponibilidadeProfessor(idProfessor),
-      justificativa: this.#disponibilidadeService.buscarJustificativaProfessor(idProfessor),
+      disponibilidade:
+        this.#disponibilidadeService.buscarDisponibilidadeProfessor(idProfessor),
+      justificativa:
+        this.#disponibilidadeService.buscarJustificativaProfessor(idProfessor),
     }).subscribe({
       next: ({ professores, disponibilidade, justificativa }) => {
         const professorEncontrado = professores.find(
-          (professor) => professor.IdProfessor === idProfessor,
+          (professor) => professor.IdProfessor === idProfessor
         );
-        console.log('Resposta da disponibilidade:', disponibilidade);
-        console.log('Resposta da justificativa:', justificativa);
-        console.log('É um array?', Array.isArray(disponibilidade));
+
         if (!professorEncontrado) {
           this.mensagemErro.set('Professor não encontrado.');
           this.carregando.set(false);
@@ -94,29 +100,44 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
         this.professor.set(professorEncontrado);
         this.justificativa.set(justificativa?.Justificativa || '');
 
-        this.horariosDisponiveis.set(
-          new Set(disponibilidade.map((item) => Number(item.IdHorario))),
-        );
+        const estados: Record<number, EstadoDisponibilidade> = {};
+
+        for (const item of disponibilidade) {
+          estados[item.IdHorario] = item.Estado;
+        }
+
+        this.estadosHorarios.set(estados);
+
         this.calcularTurnosDisponiveis();
 
         this.carregando.set(false);
       },
-      error: (erro) => {
-        console.error('Erro ao consultar disponibilidade do professor:', erro);
 
-        this.mensagemErro.set('Não foi possível carregar a disponibilidade deste professor.');
+      error: (erro) => {
+        console.error(
+          'Erro ao consultar disponibilidade do professor:',
+          erro
+        );
+
+        this.mensagemErro.set(
+          'Não foi possível carregar a disponibilidade deste professor.'
+        );
 
         this.carregando.set(false);
       },
     });
   }
 
-  horarioDisponivel(idHorario: number): boolean {
-    return this.horariosDisponiveis().has(idHorario);
+  obterEstado(idHorario: number): EstadoDisponibilidade {
+    return this.estadosHorarios()[idHorario] ?? 'NAO_INFORMADO';
   }
 
   obterIdHorario(diaIndex: number, horarioIndex: number): number {
     return diaIndex * 16 + horarioIndex + 1;
+  }
+
+  horarioDisponivel(idHorario: number): boolean {
+    return this.obterEstado(idHorario) === 'DISPONIVEL';
   }
 
   voltarParaProfessores(): void {
@@ -136,19 +157,32 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
       format: 'a4',
     });
 
-    documento.setFontSize(18);
-    documento.text('Disponibilidade do Professor', 14, 18);
+  documento.setFontSize(18);
+  documento.text('Disponibilidade do Professor', 8, 12);
 
-    documento.setFontSize(12);
-    documento.text(`Professor: ${professor.Nome}`, 14, 27);
+  documento.setFontSize(12);
+  documento.text(`Professor: ${professor.Nome}`, 8, 20);
 
     const cabecalho = [['Horário', ...this.diasSemana]];
+
+    const obterTextoEstado = (idHorario: number): string => {
+      switch (this.obterEstado(idHorario)) {
+        case 'DISPONIVEL':
+          return 'Disponível';
+
+        case 'INDISPONIVEL':
+          return 'Indisponível';
+
+        default:
+          return 'Não informado';
+      }
+    };
 
     const linhas = this.horarios.map((horario, horarioIndex) => {
       const celulas = this.diasSemana.map((_, diaIndex) => {
         const idHorario = this.obterIdHorario(diaIndex, horarioIndex);
 
-        return this.horarioDisponivel(idHorario) ? 'Disponível' : 'Indisponível';
+        return obterTextoEstado(idHorario);
       });
 
       return [horario.hora, ...celulas];
@@ -157,14 +191,25 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
     autoTable(documento, {
       head: cabecalho,
       body: linhas,
-      startY: 34,
+      startY: 22,
       theme: 'grid',
+
+      pageBreak: 'avoid',
+      rowPageBreak: 'avoid',
+
+      margin: {
+        top: 22,
+        right: 8,
+        bottom: 8,
+        left: 8,
+      },
 
       styles: {
         halign: 'center',
         valign: 'middle',
         fontSize: 9,
-        cellPadding: 3,
+        cellPadding: 2,
+        minCellHeight: 7,
       },
 
       headStyles: {
@@ -175,7 +220,7 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
 
       columnStyles: {
         0: {
-          cellWidth: 22,
+          cellWidth: 20,
           fontStyle: 'bold',
         },
       },
@@ -185,22 +230,55 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
           return;
         }
 
-        if (dados.cell.raw === 'Disponível') {
-          dados.cell.styles.fillColor = [220, 252, 231];
-          dados.cell.styles.textColor = [22, 101, 52];
-        } else {
-          dados.cell.styles.fillColor = [241, 245, 249];
-          dados.cell.styles.textColor = [100, 116, 139];
+        switch (dados.cell.raw) {
+          case 'Disponível':
+            dados.cell.styles.fillColor = [220, 252, 231];
+            dados.cell.styles.textColor = [22, 101, 52];
+            break;
+
+          case 'Indisponível':
+            dados.cell.styles.fillColor = [254, 226, 226];
+            dados.cell.styles.textColor = [153, 27, 27];
+            break;
+
+          default:
+            dados.cell.styles.fillColor = [243, 244, 246];
+            dados.cell.styles.textColor = [107, 114, 128];
         }
       },
 
-      margin: {
-        top: 12,
-        right: 14,
-        bottom: 12,
-        left: 14,
-      },
+
     });
+
+
+    const justificativa = this.justificativa().trim();
+
+    if (justificativa) {
+      const finalY =
+        (documento as jsPDF & {
+          lastAutoTable?: { finalY: number };
+        }).lastAutoTable?.finalY ?? 22;
+
+      const alturaPagina = documento.internal.pageSize.getHeight();
+      const larguraPagina = documento.internal.pageSize.getWidth();
+
+      const linhasJustificativa = documento.splitTextToSize(
+        justificativa,
+        larguraPagina - 16
+      );
+
+      const alturaTexto = linhasJustificativa.length * 3.5;
+      const posicaoY = finalY + 5;
+
+      if (posicaoY + 8 + alturaTexto <= alturaPagina - 8) {
+        documento.setFontSize(8);
+        documento.setFont('helvetica', 'bold');
+        documento.text('Justificativa dos horários indisponíveis:', 8, posicaoY);
+
+        documento.setFont('helvetica', 'normal');
+        documento.text(linhasJustificativa, 8, posicaoY + 5);
+      }
+    }
 
     const nomeArquivo = professor.Nome.normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
@@ -208,6 +286,7 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
 
     documento.save(`disponibilidade_${nomeArquivo}.pdf`);
   }
+
   abrirJustificativa(): void {
     this.mostrarJustificativa.set(true);
   }
@@ -217,12 +296,10 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
   }
 
   private calcularTurnosDisponiveis(): void {
-    const horariosSelecionados = this.horariosDisponiveis();
+    const estados = this.estadosHorarios();
 
     let quantidade = 0;
 
-    // Cada dia possui 16 horários:
-    // 6 de manhã, 6 à tarde e 4 à noite.
     const turnos = [
       { inicio: 0, fim: 6 },
       { inicio: 6, fim: 12 },
@@ -236,12 +313,15 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
         for (let i = turno.inicio; i < turno.fim; i++) {
           const idHorario = this.obterIdHorario(dia, i);
 
-          if (horariosSelecionados.has(idHorario)) {
+          if (estados[idHorario] === 'DISPONIVEL') {
             selecionados++;
           }
         }
 
-        if (selecionados >= 1) {
+        if (
+          selecionados >=
+          CONFIGURACAO_DISPONIBILIDADE.MIN_HORARIOS_POR_TURNO
+        ) {
           quantidade++;
         }
       }

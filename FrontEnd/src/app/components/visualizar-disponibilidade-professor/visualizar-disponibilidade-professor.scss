@@ -1,22 +1,29 @@
+/* ESTRUTURA GERAL */
+
 :host {
   display: block;
-  min-height: 100%;
-  background: transparent;
+  min-height: 100vh;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 .pagina-disponibilidade {
-  width: 100%;
-  max-width: 1500px;
-  margin: 0 auto;
-  padding: 40px 32px;
-  box-sizing: border-box;
-  color: #f4f7ff;
+    width: 100%;
+
+    margin: 0 auto;
+    padding: 40px 32px;
+    box-sizing: border-box;
 }
 
-/* Cabeçalho */
+
+/* CABEÇALHO */
 
 .cabecalho {
-  margin-bottom: 28px;
+  margin-bottom: 35px;
 }
 
 .botao-voltar {
@@ -51,256 +58,379 @@
   }
 }
 
-/* Título */
-
 .titulo {
   position: relative;
   padding-left: 30px;
 
   h1 {
-    margin: 0 0 8px;
-    color: #f8faff;
-    font-size: 32px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
+    margin: 0;
+    color: var(--cor-texto);
+    font-size: 34px;
   }
 
   h1::before {
-    content: "";
+    content: '';
+
     position: absolute;
     left: 0;
-    top: 0;
+    top: 2px;
 
     width: 6px;
-    height: 100%;
-    min-height: 38px;
+    height: 55px;
 
+    background: var(--cor-azul);
     border-radius: 10px;
-    background: linear-gradient(180deg, #3684ff, #1554e8);
   }
 
   p {
-    margin: 0;
-    color: #aebcda;
+    margin: 8px 0 0;
+    color: var(--cor-texto-secundario);
     font-size: 15px;
-    line-height: 1.6;
   }
 }
 
-/* Cartão do professor */
 
-.cartao-professor {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+/* INFORMAÇÕES DO PROFESSOR */
 
-  margin-bottom: 24px;
-  padding: 22px 24px;
-
-  border: 1px solid #293650;
-  border-radius: 14px;
-
-  background: linear-gradient(
-    135deg,
-    #192235,
-    #151d2d
-  );
-
-  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+.informacoes-professor {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    width: 100%;
+    margin-bottom: 30px;
 }
 
-.icone-professor {
+.informacao-professor {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  min-width: 240px;
+
+  padding: 18px 22px;
+
+  background: var(--cor-card);
+
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+}
+
+.informacao-professor,
+.informacao-turnos {
+    flex: 1 1 250px;
+    min-width: 0;
+}
+
+.informacao-icone {
+  width: 42px;
+  height: 42px;
+
+  flex-shrink: 0;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 
-  width: 58px;
-  height: 58px;
+  border-radius: 10px;
 
-  border: 1px solid rgba(66, 132, 255, 0.3);
-  border-radius: 15px;
+  background: #153B80;
+  color: #80A9FF;
 
-  background: linear-gradient(
-    145deg,
-    #2058c9,
-    #123b91
-  );
-
-  color: #ffffff;
-  font-size: 23px;
+  font-size: 20px;
   font-weight: 700;
-
-  box-shadow: 0 4px 14px rgba(20, 82, 210, 0.18);
 }
 
-.rotulo {
+.informacao-professor small {
   display: block;
-  margin-bottom: 6px;
-  color: #91a2c4;
-  font-size: 13px;
+  margin-bottom: 5px;
+
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
 }
 
-.cartao-professor h2 {
-  margin: 0;
-  color: #f3f6ff;
-  font-size: 19px;
-  font-weight: 600;
+.informacao-professor strong {
+  display: block;
+
+  color: var(--cor-texto);
+  font-size: 14px;
 }
 
-/* Exportar PDF */
+
+/* TURNOS DISPONÍVEIS */
+
+.informacao-turnos {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+
+  padding: 18px 22px;
+
+  background: var(--cor-card);
+
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+
+  span {
+    color: var(--cor-texto-secundario);
+    font-size: 12px;
+  }
+
+  strong {
+    color: #4ADE80;
+    font-size: 20px;
+  }
+}
+
+
+/* BOTÃO EXPORTAR */
 
 .botao-exportar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 9px;
 
-  margin-left: auto;
-  padding: 11px 18px;
+  padding: 12px 18px;
 
-  border: 1px solid rgba(76, 139, 255, 0.2);
+  border: 1px solid var(--cor-borda);
   border-radius: 9px;
 
-  background: linear-gradient(
-    100deg,
-    #1554d9,
-    #2878f5
-  );
+  background:var(--cor-azul);
+  color: var(--cor-texto);
 
-  color: #ffffff;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 
   cursor: pointer;
-
-  box-shadow: 0 4px 14px rgba(25, 91, 220, 0.16);
-
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    filter 0.2s ease;
+  transition: background 0.2s, border-color 0.2s;
 
   &:hover:not(:disabled) {
-    filter: brightness(1.12);
-    transform: translateY(-1px);
-    box-shadow: 0 7px 18px rgba(25, 91, 220, 0.25);
+    background: #24334D;
+    border-color: #40577E;
   }
 
   &:disabled {
-    opacity: 0.45;
+    opacity: 0.5;
     cursor: not-allowed;
   }
+}
+.botao-exportar .seta-exportar {
+  font-size: 26px;
+} 
 
-  &:focus-visible {
-    outline: 2px solid #8bb7ff;
-    outline-offset: 3px;
+
+
+/* JUSTIFICATIVA */
+
+.cartao-justificativa {
+
+  width: 100%;
+  box-sizing: border-box;
+  padding: 22px 24px;
+  margin-bottom: 24px;
+
+  background: var(--cor-card);
+
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+}
+
+.cabecalho-justificativa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 5px 0 0;
+
+    color: var(--cor-texto);
+    font-size: 17px;
+    font-weight: 600;
   }
 }
 
-/* Legenda */
+.rotulo {
+  display: block;
+  margin-bottom: 6px;
+
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+}
+
+.indicador-justificativa {
+  flex-shrink: 0;
+
+  padding: 6px 12px;
+
+  border-radius: 20px;
+
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--cor-azul-destaque);
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.texto-justificativa {
+  margin: 0;
+
+  color: var(--cor-texto);
+  font-size: 14px;
+  line-height: 1.7;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sem-justificativa {
+  margin: 0;
+
+  color: var(--cor-texto-secundario);
+  font-size: 14px;
+  font-style: italic;
+}
+
+
+/* SEÇÃO DA GRADE */
+
+.secao-tabela {
+  padding: 25px;
+
+  background: var(--cor-card);
+
+  border: 1px solid var(--cor-borda);
+  border-radius: 16px;
+}
+
+.titulo-tabela {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+
+  margin-bottom: 22px;
+}
+
+.titulo-tabela h2 {
+  margin: 0;
+
+  color: var(--cor-texto);
+  font-size: 21px;
+}
+
+.titulo-tabela p {
+  margin: 7px 0 0;
+
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+}
+
+
+/* LEGENDA */
 
 .legenda {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 24px;
-
-  margin-bottom: 16px;
-  padding: 15px 18px;
-
-  border: 1px solid #293650;
-  border-radius: 10px;
-
-  background: #192235;
+  gap: 18px;
 }
 
-.item-legenda {
+.legenda span {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
 
-  color: #c4d0e8;
-  font-size: 13px;
-  font-weight: 500;
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
 }
 
-.indicador {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-  border-radius: 4px;
+.legenda i {
+  width: 10px;
+  height: 10px;
+
+  display: block;
+
+  border-radius: 50%;
 }
 
-.indicador.disponivel {
-  background: #166b45;
-  border: 1px solid #36b879;
+.legenda-disponivel {
+  background: #4ADE80;
 }
 
-.indicador.indisponivel {
-  background: #303c51;
-  border: 1px solid #52617a;
+.legenda-indisponivel {
+  background: #fca5a5;
 }
 
-/* Grade de horários */
+.legenda-nao-informado {
+  background: #64748B;
+}
+
+
+/* GRADE DE HORÁRIOS */
 
 .grade-container {
-  overflow: auto;
+  width: 100%;
+  overflow-x: auto;
 
-  border: 1px solid #293650;
-  border-radius: 12px;
-
-  background: #151d2d;
-
-  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
 }
 
 .grade {
   display: grid;
-  grid-template-columns: 90px repeat(5, minmax(135px, 1fr));
-  min-width: 850px;
+
+  width: 100%;
+  min-width: 650px;
+
+  grid-template-columns: 110px repeat(5, minmax(0, 1fr));
+
+  background: #151D2E;
 }
 
-/* Células */
+
+/* CÉLULAS */
 
 .celula {
   display: flex;
   align-items: center;
   justify-content: center;
 
-  min-height: 48px;
-  padding: 8px;
+  min-height: 47px;
+  padding: 5px 10px;
 
   border-right: 1px solid #293650;
-  border-bottom: 1px solid #293650;
+  border-bottom: 1px solid #253149;
 
   text-align: center;
-  font-size: 12px;
-
-
+  font-size: 13px;
 }
 
-/* Cabeçalho da grade */
+
+/* CABEÇALHO DA GRADE */
 
 .cabecalho-horario,
 .cabecalho-dia {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-
   min-height: 52px;
 
-  background: #202d43;
-  color: #dce7ff;
+  background: #202D46;
+  color: var(--cor-texto);
 
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .cabecalho-horario {
+  position: sticky;
   left: 0;
   z-index: 2;
 }
 
-/* Coluna dos horários */
+
+/* COLUNA DE HORÁRIOS */
 
 .horario-label {
   position: sticky;
@@ -308,49 +438,74 @@
   z-index: 1;
 
   background: #1a263a;
-  color: #b9c9e8;
+  color: var(--cor-texto);
 
-  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-/* Células de disponibilidade */
 
-.horario-celula {
-  margin: 3px;
-  min-height: 42px;
+/* INDICADORES DE DISPONIBILIDADE */
+
+.status {
+  display: block;
+
+  width: 90%;
+  margin: 0 auto;
+  padding: 7px 5px;
 
   border: 1px solid transparent;
   border-radius: 6px;
 
+  font-size: 11px;
   font-weight: 600;
-
-  transition:
-    filter 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.horario-celula:hover {
-  filter: brightness(1.15);
-}
-
-.horario-celula.disponivel {
-  background: rgba(22, 163, 74, 0.17);
-  border-color: rgba(74, 222, 128, 0.35);
-  color: #6ee7a0;
-}
-
-.horario-celula.indisponivel {
-  background: #202b3e;
-  border-color: #303e55;
-  color: #8d9bb5;
-}
-
-.texto-celula {
   line-height: 1.4;
 }
 
-/* Observação */
+.status.disponivel {
+  background: #153C2B;
+  border-color: rgba(74, 222, 128, 0.25);
+  color: #4ADE80;
+}
+
+.status.indisponivel {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
+}
+
+.status.nao-informado {
+  background: #202D46;
+  border-color: #526078;
+  color: #94A3B8;
+}
+
+
+/* DIVISÕES DOS TURNOS */
+
+.divisor-vazio {
+  background: #202D46;
+  border-right: none;
+}
+
+.divisor-turno {
+  grid-column: span 5;
+
+  min-height: 36px;
+
+  background: #202D46;
+  color: #d6dde6;
+
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+
+  border-top: 2px solid #29364f;
+  border-bottom: 1px solid #29364f;
+}
+
+
+/* OBSERVAÇÃO */
 
 .observacao {
   margin: 18px 0 0;
@@ -366,7 +521,8 @@
   line-height: 1.6;
 }
 
-/* Estados de carregamento e erro */
+
+/* CARREGAMENTO E ERRO */
 
 .estado {
   display: flex;
@@ -381,17 +537,13 @@
   border: 1px solid #293650;
   border-radius: 14px;
 
-  background: linear-gradient(
-    135deg,
-    #192235,
-    #151d2d
-  );
+  background: var(--cor-card);
 
   text-align: center;
 
   p {
     margin: 0;
-    color: #aebcda;
+    color: var(--cor-texto-secundario);
     font-size: 14px;
     line-height: 1.6;
   }
@@ -418,23 +570,69 @@
   }
 }
 
-/* Responsividade */
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1000px) {
+  .pagina-disponibilidade {
+    padding: 30px 25px;
+  }
+
+  .titulo-tabela {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
 
 @media (max-width: 700px) {
   .pagina-disponibilidade {
-    padding: 30px 20px;
+    padding: 25px 15px;
   }
 
   .titulo h1 {
     font-size: 27px;
   }
 
-  .cartao-professor {
-    padding: 18px;
+  .titulo p {
+    font-size: 13px;
+  }
+
+  .informacoes-professor {
+    flex-direction: column;
+    gap: 12px;
+
+    
+    
+  }
+
+  .informacao-professor,
+  .informacao-turnos,
+  .botao-exportar {
+    width: 100%;
+    min-width: 0;
+
+  }
+
+  .secao-tabela {
+    padding: 15px;
+  }
+
+  .titulo-tabela {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .legenda {
+    gap: 12px;
+  }
+
+  .cabecalho-justificativa {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .grade {
-    min-width: 850px;
+    min-width: 650px;
   }
 }
 
@@ -447,114 +645,15 @@
     font-size: 24px;
   }
 
-  .cartao-professor {
-    flex-wrap: wrap;
-    gap: 14px;
+  .cartao-justificativa {
+    padding: 18px;
   }
 
-  .botao-exportar {
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .legenda {
-    gap: 16px;
-    padding: 13px;
+  .secao-tabela {
+    padding: 12px;
   }
 
   .grade-container {
     border-radius: 8px;
   }
-}
-
-.cartao-justificativa {
-  background: var(--cor-card);
-  border: 1px solid var(--cor-borda);
-  border-radius: 14px;
-  padding: 22px 24px;
-  margin-bottom: 24px;
-}
-
-.cabecalho-justificativa {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-
-  h2 {
-    color: var(--cor-texto);
-    font-size: 17px;
-    margin: 5px 0 0;
-  }
-}
-
-.indicador-justificativa {
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  background: rgba(59, 130, 246, 0.12);
-  color: var(--cor-azul-destaque);
-}
-
-.texto-justificativa {
-  color: var(--cor-texto);
-  font-size: 14px;
-  line-height: 1.7;
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.sem-justificativa {
-  color: var(--cor-texto-secundario);
-  font-size: 14px;
-  margin: 0;
-  font-style: italic;
-}
-
-
-/* Indicador de turnos */
-
-.informacao-turnos {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-
-  margin-left: 20px;
-  padding: 10px 16px;
-
-  border: 1px solid #293650;
-  border-radius: 9px;
-
-  background: #202d43;
-
-  strong {
-    color: #6ee7a0;
-    font-size: 20px;
-  }
-}
-
-/* Divisórias dos turnos */
-
-.divisor-vazio {
-  background: #202d43;
-  border-right: none;
-}
-
-.divisor-turno {
-  grid-column: span 5;
-
-  min-height: 36px;
-
-  background: #202d43;
-  color: #dce7ff;
-
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1px;
-
-  border-top: 2px solid #34415a;
-  border-bottom: 1px solid #34415a;
 }

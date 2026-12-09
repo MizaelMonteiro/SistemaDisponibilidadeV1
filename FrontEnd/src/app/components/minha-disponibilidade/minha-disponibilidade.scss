@@ -255,6 +255,9 @@
 }
 
 .legenda-indisponivel {
+  background: #fca5a5;
+}
+.legenda-nao-informado {
   background: #64748B;
 }
 
@@ -262,11 +265,36 @@
 /* TABELA */
 
 .tabela-container {
-  width: 100%;
-  overflow-x: auto;
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+}
 
-  border: 1px solid var(--cor-borda);
-  border-radius: 10px;
+.tabela-container table {
+    width: 100%;
+    min-width: 650px;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.tabela-container th,
+.tabela-container td {
+    border: 1px solid var(--cor-borda);
+    text-align: center;
+    padding: 8px 5px;
+}
+
+/* Cabeçalho dos dias */
+.tabela-container thead th {
+    background-color: #202D46;
+    color: var(--cor-texto);
+}
+
+/* Coluna dos horários */
+.tabela-container tbody td:first-child {
+    color: var(--cor-texto);
+    font-weight: 600;
+    
 }
 
 table {
@@ -275,6 +303,7 @@ table {
 
   border-collapse: separate;
   border-spacing: 0;
+  
 
   table-layout: fixed;
 
@@ -339,19 +368,28 @@ td:first-child {
   margin: 0 auto;
   padding: 7px 5px;
 
+  border: 1px solid transparent;
   border-radius: 6px;
 
   font-size: 11px;
   font-weight: 600;
+  line-height: 1.4;
 }
 
-.disponivel {
+.status.disponivel {
   background: #153C2B;
+  border-color: rgba(74, 222, 128, 0.25);
   color: #4ADE80;
 }
 
-.indisponivel {
-  background: #293448;
+.status.indisponivel {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
+}
+.status.nao-informado {
+  background: #202D46;
+  border-color: #526078;
   color: #94A3B8;
 }
 
@@ -427,6 +465,7 @@ td:first-child {
 
   .tabela-container {
     overflow-x: auto;
+
   }
 
 }
@@ -547,15 +586,20 @@ td:first-child {
     font-size: 13px;
     letter-spacing: 1px;
     background-color: #202D46;
-;
     color: #d6dde6;
     border-top: 2px solid #29364f;
     border-bottom: 1px solid #29364f;
   }
 
-  .celula-vazia {
+  /* Aumenta a especificidade e remove a borda direita */
+  .tabela-container & td.celula-vazia,
+  td.celula-vazia {
     background-color: #202D46;
-    border-top: none;
-    border-bottom: none;
+    border-right: none !important;
+  }
+
+  /* Remove a borda esquerda da célula seguinte para evitar que o border-collapse desenhe a linha */
+  td.celula-vazia + td {
+    border-left: none !important;
   }
 }
