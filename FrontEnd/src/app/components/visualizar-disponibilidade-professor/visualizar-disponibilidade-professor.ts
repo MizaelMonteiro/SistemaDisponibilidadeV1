@@ -69,9 +69,7 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
   }));
 
   ngOnInit(): void {
-    const idProfessor = Number(
-      this.#route.snapshot.paramMap.get('idProfessor')
-    );
+    const idProfessor = Number(this.#route.snapshot.paramMap.get('idProfessor'));
 
     if (!Number.isInteger(idProfessor) || idProfessor <= 0) {
       this.mensagemErro.set('O identificador do professor é inválido.');
@@ -81,14 +79,12 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
 
     forkJoin({
       professores: this.#professorService.buscarTodosProfessores(),
-      disponibilidade:
-        this.#disponibilidadeService.buscarDisponibilidadeProfessor(idProfessor),
-      justificativa:
-        this.#disponibilidadeService.buscarJustificativaProfessor(idProfessor),
+      disponibilidade: this.#disponibilidadeService.buscarDisponibilidadeProfessor(idProfessor),
+      justificativa: this.#disponibilidadeService.buscarJustificativaProfessor(idProfessor),
     }).subscribe({
       next: ({ professores, disponibilidade, justificativa }) => {
         const professorEncontrado = professores.find(
-          (professor) => professor.IdProfessor === idProfessor
+          (professor) => professor.IdProfessor === idProfessor,
         );
 
         if (!professorEncontrado) {
@@ -114,14 +110,9 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
       },
 
       error: (erro) => {
-        console.error(
-          'Erro ao consultar disponibilidade do professor:',
-          erro
-        );
+        console.error('Erro ao consultar disponibilidade do professor:', erro);
 
-        this.mensagemErro.set(
-          'Não foi possível carregar a disponibilidade deste professor.'
-        );
+        this.mensagemErro.set('Não foi possível carregar a disponibilidade deste professor.');
 
         this.carregando.set(false);
       },
@@ -157,11 +148,11 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
       format: 'a4',
     });
 
-  documento.setFontSize(18);
-  documento.text('Disponibilidade do Professor', 8, 12);
+    documento.setFontSize(18);
+    documento.text('Disponibilidade do Professor', 8, 12);
 
-  documento.setFontSize(12);
-  documento.text(`Professor: ${professor.Nome}`, 8, 20);
+    documento.setFontSize(12);
+    documento.text(`Professor: ${professor.Nome}`, 8, 20);
 
     const cabecalho = [['Horário', ...this.diasSemana]];
 
@@ -178,14 +169,63 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
       }
     };
 
-    const linhas = this.horarios.map((horario, horarioIndex) => {
+    const linhas: (string | { content: string; colSpan?: number; styles?: object })[][] = [];
+
+    this.horarios.forEach((horario, horarioIndex) => {
+      // Insere a divisão antes do primeiro horário de cada turno
+      if (horarioIndex === 0) {
+        linhas.push([
+          {
+            content: 'MANHÃ',
+            colSpan: 6,
+            styles: {
+              fillColor: [255, 255, 255],
+              textColor: 0,
+              fontStyle: 'bold',
+              halign: 'center',
+            },
+          },
+        ]);
+      }
+
+      if (horarioIndex === 6) {
+        linhas.push([
+          {
+            content: 'TARDE',
+            colSpan: 6,
+            styles: {
+              fillColor: [255, 255, 255],
+              textColor: 0,
+              fontStyle: 'bold',
+              halign: 'center',
+            },
+          },
+        ]);
+      }
+
+      if (horarioIndex === 12) {
+        linhas.push([
+          {
+            content: 'NOITE',
+            colSpan: 6,
+            styles: {
+              fillColor: [255, 255, 255],
+              textColor: 0,
+              fontStyle: 'bold',
+              halign: 'center',
+            },
+          },
+        ]);
+      }
+
+      // Monta a linha normal de horários
       const celulas = this.diasSemana.map((_, diaIndex) => {
         const idHorario = this.obterIdHorario(diaIndex, horarioIndex);
 
         return obterTextoEstado(idHorario);
       });
 
-      return [horario.hora, ...celulas];
+      linhas.push([horario.hora, ...celulas]);
     });
 
     autoTable(documento, {
@@ -226,7 +266,16 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
       },
 
       didParseCell: (dados) => {
-        if (dados.section !== 'body' || dados.column.index === 0) {
+        if (dados.section !== 'body') {
+          return;
+        }
+
+        // Ignora as linhas de divisão dos turnos
+        if (dados.cell.colSpan === 6) {
+          return;
+        }
+
+        if (dados.column.index === 0) {
           return;
         }
 
@@ -246,26 +295,22 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
             dados.cell.styles.textColor = [107, 114, 128];
         }
       },
-
-
     });
-
 
     const justificativa = this.justificativa().trim();
 
     if (justificativa) {
       const finalY =
-        (documento as jsPDF & {
-          lastAutoTable?: { finalY: number };
-        }).lastAutoTable?.finalY ?? 22;
+        (
+          documento as jsPDF & {
+            lastAutoTable?: { finalY: number };
+          }
+        ).lastAutoTable?.finalY ?? 22;
 
       const alturaPagina = documento.internal.pageSize.getHeight();
       const larguraPagina = documento.internal.pageSize.getWidth();
 
-      const linhasJustificativa = documento.splitTextToSize(
-        justificativa,
-        larguraPagina - 16
-      );
+      const linhasJustificativa = documento.splitTextToSize(justificativa, larguraPagina - 16);
 
       const alturaTexto = linhasJustificativa.length * 3.5;
       const posicaoY = finalY + 5;
@@ -318,10 +363,7 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
           }
         }
 
-        if (
-          selecionados >=
-          CONFIGURACAO_DISPONIBILIDADE.MIN_HORARIOS_POR_TURNO
-        ) {
+        if (selecionados >= CONFIGURACAO_DISPONIBILIDADE.MIN_HORARIOS_POR_TURNO) {
           quantidade++;
         }
       }

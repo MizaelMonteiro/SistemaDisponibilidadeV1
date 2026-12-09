@@ -127,6 +127,26 @@ export class CadastrarDispo implements OnInit {
     });
   }
 
+  // Altera todos os horários de um turno de um determinado dia.
+  protected alterarTurno(
+    dia: keyof Pick<LinhaHorario, 'segunda' | 'terca' | 'quarta' | 'quinta' | 'sexta'>,
+    inicio: number,
+    fim: number,
+    estado: EstadoDisponibilidade
+  ): void {
+    const estados = { ...this.estadosHorarios() };
+
+    const linhas = this.linhas();
+
+    for (let i = inicio; i < fim; i++) {
+      const horario = linhas[i][dia];
+
+      estados[horario.IdHorario] = estado;
+    }
+
+    this.estadosHorarios.set(estados);
+  }
+
   // Analisa os estados dos horários e contabiliza os turnos.
   private analisarTurnos() {
     const horarios = this.horarios();

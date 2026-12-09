@@ -30,11 +30,20 @@
 
         <a
           routerLink="/professores"
-          routerLinkActive="ativo"
+          [class.ativo]="isProfessoresAtivo()"
           class="menu-item">
 
           <span>◷</span>
           Professores
+
+        </a>
+        <a
+          routerLink="/criar"
+          routerLinkActive="ativo"
+          class="menu-item">
+
+          <span>⊕</span>
+          Cadastrar Usuário
 
         </a>
       }@else {

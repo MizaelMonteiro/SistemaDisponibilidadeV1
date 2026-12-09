@@ -31,6 +31,12 @@ export class LateralMenu implements OnInit {
     this.buscarUsuario();
   }
 
+  isProfessoresAtivo(): boolean {
+    const url = this.#router.url;
+    // Verifica se começa com /professores OU /disponibilidade-professor/ seguido de números
+    return url.startsWith('/professores') || /^\/disponibilidade-professor\/\d+/.test(url);
+  }
+
   private buscarUsuario(): void {
     if (!localStorage.getItem('token')) {
       return;

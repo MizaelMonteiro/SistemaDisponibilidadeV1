@@ -93,7 +93,7 @@
         </div>
 
       </header>
-      
+
       @if (mensagemErro()) {
       <div class="mensagem-erro">
         {{ mensagemErro() }}
@@ -132,28 +132,214 @@
 
         <table class="grade-horarios">
 
-          <thead>
-
-            <tr>
-
-              <th class="coluna-horario">
-                Horário
-              </th>
-
-              <th>Segunda</th>
-              <th>Terça</th>
-              <th>Quarta</th>
-              <th>Quinta</th>
-              <th>Sexta</th>
-
-            </tr>
-
-          </thead>
+        
 
 
           <tbody>
 
+
             @for (linha of linhas(); track linha.segunda.IdHorario) {
+            @if ($index === 0) {
+            <tr class="linha-turno">
+              <td colspan="6">
+                <span>Manhã</span>
+              </td>
+            </tr>
+
+            <tr class="linha-controles">
+              <td class="titulo-marcar-turno">Marcar turno</td>
+
+              <td>
+                <div class="controles-turno">
+                  <button type="button" title="Disponível"
+                    (click)="alterarTurno('segunda', 0, 6, 'DISPONIVEL')">✓</button>
+                  <button type="button" title="Indisponível"
+                    (click)="alterarTurno('segunda', 0, 6, 'INDISPONIVEL')">×</button>
+                  <button type="button" title="Limpar"
+                    (click)="alterarTurno('segunda', 0, 6, 'NAO_INFORMADO')">↺</button>
+                </div>
+              </td>
+
+              <td>
+                <div class="controles-turno">
+                  <button type="button" title="Disponível"
+                    (click)="alterarTurno('terca', 0, 6, 'DISPONIVEL')">✓</button>
+                  <button type="button" title="Indisponível"
+                    (click)="alterarTurno('terca', 0, 6, 'INDISPONIVEL')">×</button>
+                  <button type="button" title="Limpar" (click)="alterarTurno('terca', 0, 6, 'NAO_INFORMADO')">↺</button>
+                </div>
+              </td>
+
+              <td>
+                <div class="controles-turno">
+                  <button type="button" title="Disponível"
+                    (click)="alterarTurno('quarta', 0, 6, 'DISPONIVEL')">✓</button>
+                  <button type="button" title="Indisponível"
+                    (click)="alterarTurno('quarta', 0, 6, 'INDISPONIVEL')">×</button>
+                  <button type="button" title="Limpar"
+                    (click)="alterarTurno('quarta', 0, 6, 'NAO_INFORMADO')">↺</button>
+                </div>
+              </td>
+
+              <td>
+                <div class="controles-turno">
+                  <button type="button" title="Disponível"
+                    (click)="alterarTurno('quinta', 0, 6, 'DISPONIVEL')">✓</button>
+                  <button type="button" title="Indisponível"
+                    (click)="alterarTurno('quinta', 0, 6, 'INDISPONIVEL')">×</button>
+                  <button type="button" title="Limpar"
+                    (click)="alterarTurno('quinta', 0, 6, 'NAO_INFORMADO')">↺</button>
+                </div>
+              </td>
+
+              <td>
+                <div class="controles-turno">
+                  <button type="button" title="Disponível"
+                    (click)="alterarTurno('sexta', 0, 6, 'DISPONIVEL')">✓</button>
+                  <button type="button" title="Indisponível"
+                    (click)="alterarTurno('sexta', 0, 6, 'INDISPONIVEL')">×</button>
+                  <button type="button" title="Limpar" (click)="alterarTurno('sexta', 0, 6, 'NAO_INFORMADO')">↺</button>
+                </div>
+              </td>
+            </tr>
+            }
+
+            <!-- INÍCIO DA TARDE -->
+  @if ($index === 6) {
+    <tr class="linha-turno">
+      <td colspan="6">
+        <span>Tarde</span>
+      </td>
+    </tr>
+
+    <tr class="linha-controles">
+      <td class="titulo-marcar-turno">Marcar turno</td>
+
+      <td>
+        <div class="controles-turno">
+          <button type="button" title="Disponível"
+            (click)="alterarTurno('segunda', 6, 12, 'DISPONIVEL')">✓</button>
+          <button type="button" title="Indisponível"
+            (click)="alterarTurno('segunda', 6, 12, 'INDISPONIVEL')">×</button>
+          <button type="button" title="Limpar"
+            (click)="alterarTurno('segunda', 6, 12, 'NAO_INFORMADO')">↺</button>
+        </div>
+      </td>
+
+      <td>
+        <div class="controles-turno">
+          <button type="button" title="Disponível"
+            (click)="alterarTurno('terca', 6, 12, 'DISPONIVEL')">✓</button>
+          <button type="button" title="Indisponível"
+            (click)="alterarTurno('terca', 6, 12, 'INDISPONIVEL')">×</button>
+          <button type="button" title="Limpar"
+            (click)="alterarTurno('terca', 6, 12, 'NAO_INFORMADO')">↺</button>
+        </div>
+      </td>
+
+      <td>
+        <div class="controles-turno">
+          <button type="button" title="Disponível"
+            (click)="alterarTurno('quarta', 6, 12, 'DISPONIVEL')">✓</button>
+          <button type="button" title="Indisponível"
+            (click)="alterarTurno('quarta', 6, 12, 'INDISPONIVEL')">×</button>
+          <button type="button" title="Limpar"
+            (click)="alterarTurno('quarta', 6, 12, 'NAO_INFORMADO')">↺</button>
+        </div>
+      </td>
+
+      <td>
+        <div class="controles-turno">
+          <button type="button" title="Disponível"
+            (click)="alterarTurno('quinta', 6, 12, 'DISPONIVEL')">✓</button>
+          <button type="button" title="Indisponível"
+            (click)="alterarTurno('quinta', 6, 12, 'INDISPONIVEL')">×</button>
+          <button type="button" title="Limpar"
+            (click)="alterarTurno('quinta', 6, 12, 'NAO_INFORMADO')">↺</button>
+        </div>
+      </td>
+
+      <td>
+        <div class="controles-turno">
+          <button type="button" title="Disponível"
+            (click)="alterarTurno('sexta', 6, 12, 'DISPONIVEL')">✓</button>
+          <button type="button" title="Indisponível"
+            (click)="alterarTurno('sexta', 6, 12, 'INDISPONIVEL')">×</button>
+          <button type="button" title="Limpar"
+            (click)="alterarTurno('sexta', 6, 12, 'NAO_INFORMADO')">↺</button>
+        </div>
+      </td>
+    </tr>
+  }
+
+    <!-- INÍCIO DA NOITE -->
+  @if ($index === 12) {
+    <tr class="linha-turno">
+      <td colspan="6">
+        <span>Noite</span>
+      </td>
+    </tr>
+
+    <tr class="linha-controles">
+      <td class="titulo-marcar-turno">Marcar turno</td>
+
+      <td>
+        <div class="controles-turno">
+          <button type="button" title="Disponível"
+            (click)="alterarTurno('segunda', 12, 16, 'DISPONIVEL')">✓</button>
+          <button type="button" title="Indisponível"
+            (click)="alterarTurno('segunda', 12, 16, 'INDISPONIVEL')">×</button>
+          <button type="button" title="Limpar"
+            (click)="alterarTurno('segunda', 12, 16, 'NAO_INFORMADO')">↺</button>
+        </div>
+      </td>
+
+      <td>
+        <div class="controles-turno">
+          <button type="button" title="Disponível"
+            (click)="alterarTurno('terca', 12, 16, 'DISPONIVEL')">✓</button>
+          <button type="button" title="Indisponível"
+            (click)="alterarTurno('terca', 12, 16, 'INDISPONIVEL')">×</button>
+          <button type="button" title="Limpar"
+            (click)="alterarTurno('terca', 12, 16, 'NAO_INFORMADO')">↺</button>
+        </div>
+      </td>
+
+      <td>
+        <div class="controles-turno">
+          <button type="button" title="Disponível"
+            (click)="alterarTurno('quarta', 12, 16, 'DISPONIVEL')">✓</button>
+          <button type="button" title="Indisponível"
+            (click)="alterarTurno('quarta', 12, 16, 'INDISPONIVEL')">×</button>
+          <button type="button" title="Limpar"
+            (click)="alterarTurno('quarta', 12, 16, 'NAO_INFORMADO')">↺</button>
+        </div>
+      </td>
+
+      <td>
+        <div class="controles-turno">
+          <button type="button" title="Disponível"
+            (click)="alterarTurno('quinta', 12, 16, 'DISPONIVEL')">✓</button>
+          <button type="button" title="Indisponível"
+            (click)="alterarTurno('quinta', 12, 16, 'INDISPONIVEL')">×</button>
+          <button type="button" title="Limpar"
+            (click)="alterarTurno('quinta', 12, 16, 'NAO_INFORMADO')">↺</button>
+        </div>
+      </td>
+
+      <td>
+        <div class="controles-turno">
+          <button type="button" title="Disponível"
+            (click)="alterarTurno('sexta', 12, 16, 'DISPONIVEL')">✓</button>
+          <button type="button" title="Indisponível"
+            (click)="alterarTurno('sexta', 12, 16, 'INDISPONIVEL')">×</button>
+          <button type="button" title="Limpar"
+            (click)="alterarTurno('sexta', 12, 16, 'NAO_INFORMADO')">↺</button>
+        </div>
+      </td>
+    </tr>
+  }
+
 
             <tr>
 
@@ -169,15 +355,12 @@
               <!-- SEGUNDA -->
               <td>
 
-                <button
-                  type="button"
-                  class="celula"
+                <button type="button" class="celula"
                   [class.disponivel]="obterEstado(linha.segunda.IdHorario) === 'DISPONIVEL'"
                   [class.indisponivel]="obterEstado(linha.segunda.IdHorario) === 'INDISPONIVEL'"
                   [class.nao-informado]="obterEstado(linha.segunda.IdHorario) === 'NAO_INFORMADO'"
                   [attr.aria-label]="'Segunda-feira, ' + linha.hora + ': ' + obterEstado(linha.segunda.IdHorario)"
-                  (click)="alternarEstado(linha.segunda.IdHorario)"
-                >
+                  (click)="alternarEstado(linha.segunda.IdHorario)">
                   <span class="marcador"></span>
                 </button>
 
@@ -187,15 +370,12 @@
               <!-- TERÇA -->
               <td>
 
-                <button
-                  type="button"
-                  class="celula"
+                <button type="button" class="celula"
                   [class.disponivel]="obterEstado(linha.terca.IdHorario) === 'DISPONIVEL'"
                   [class.indisponivel]="obterEstado(linha.terca.IdHorario) === 'INDISPONIVEL'"
                   [class.nao-informado]="obterEstado(linha.terca.IdHorario) === 'NAO_INFORMADO'"
                   [attr.aria-label]="'Terça-feira, ' + linha.hora + ': ' + obterEstado(linha.terca.IdHorario)"
-                  (click)="alternarEstado(linha.terca.IdHorario)"
-                >
+                  (click)="alternarEstado(linha.terca.IdHorario)">
                   <span class="marcador"></span>
                 </button>
 
@@ -205,15 +385,12 @@
               <!-- QUARTA -->
               <td>
 
-                <button
-                  type="button"
-                  class="celula"
+                <button type="button" class="celula"
                   [class.disponivel]="obterEstado(linha.quarta.IdHorario) === 'DISPONIVEL'"
                   [class.indisponivel]="obterEstado(linha.quarta.IdHorario) === 'INDISPONIVEL'"
                   [class.nao-informado]="obterEstado(linha.quarta.IdHorario) === 'NAO_INFORMADO'"
                   [attr.aria-label]="'Quarta-feira, ' + linha.hora + ': ' + obterEstado(linha.quarta.IdHorario)"
-                  (click)="alternarEstado(linha.quarta.IdHorario)"
-                >
+                  (click)="alternarEstado(linha.quarta.IdHorario)">
                   <span class="marcador"></span>
                 </button>
 
@@ -223,15 +400,12 @@
               <!-- QUINTA -->
               <td>
 
-                <button
-                  type="button"
-                  class="celula"
+                <button type="button" class="celula"
                   [class.disponivel]="obterEstado(linha.quinta.IdHorario) === 'DISPONIVEL'"
                   [class.indisponivel]="obterEstado(linha.quinta.IdHorario) === 'INDISPONIVEL'"
                   [class.nao-informado]="obterEstado(linha.quinta.IdHorario) === 'NAO_INFORMADO'"
                   [attr.aria-label]="'Quinta-feira, ' + linha.hora + ': ' + obterEstado(linha.quinta.IdHorario)"
-                  (click)="alternarEstado(linha.quinta.IdHorario)"
-                >
+                  (click)="alternarEstado(linha.quinta.IdHorario)">
                   <span class="marcador"></span>
                 </button>
 
@@ -241,15 +415,12 @@
               <!-- SEXTA -->
               <td>
 
-                <button
-                  type="button"
-                  class="celula"
+                <button type="button" class="celula"
                   [class.disponivel]="obterEstado(linha.sexta.IdHorario) === 'DISPONIVEL'"
                   [class.indisponivel]="obterEstado(linha.sexta.IdHorario) === 'INDISPONIVEL'"
                   [class.nao-informado]="obterEstado(linha.sexta.IdHorario) === 'NAO_INFORMADO'"
                   [attr.aria-label]="'Sexta-feira, ' + linha.hora + ': ' + obterEstado(linha.sexta.IdHorario)"
-                  (click)="alternarEstado(linha.sexta.IdHorario)"
-                >
+                  (click)="alternarEstado(linha.sexta.IdHorario)">
                   <span class="marcador"></span>
                 </button>
 

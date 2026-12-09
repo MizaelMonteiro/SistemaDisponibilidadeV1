@@ -642,3 +642,112 @@
   font-size: 14px;
   line-height: 1.5;
 }
+
+/* CABEÇALHO DOS CONTROLES DE TURNO */
+
+.linha-controles th,
+.linha-controles td {
+  background: #18243A;
+  border-bottom: 1px solid var(--cor-borda);
+  padding: 8px 5px;
+  vertical-align: middle;
+}
+
+.titulo-marcar-turno {
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* GRUPOS DE TURNO */
+
+.grupo-turno {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 2px;
+}
+
+.grupo-turno + .grupo-turno {
+  border-top: 1px dashed #35445D;
+}
+
+.grupo-turno span {
+  color: var(--cor-texto-secundario);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* BOTÕES */
+
+.controles-turno {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+.controles-turno button {
+  width: 25px;
+  height: 25px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid #526078;
+  border-radius: 6px;
+
+  background: #202D46;
+  color: var(--cor-texto);
+
+  font-size: 15px;
+  font-weight: bold;
+
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+/* DISPONÍVEL */
+.controles-turno button:first-child:hover {
+  background: var(--cor-azul);
+  border-color: var(--cor-azul);
+}
+
+/* INDISPONÍVEL */
+.controles-turno button:nth-child(2):hover {
+  background: #B94A55;
+  border-color: #B94A55;
+}
+
+/* LIMPAR */
+.controles-turno button:last-child:hover {
+  background: #526078;
+  border-color: #74829B;
+}
+
+.controles-turno button:focus-visible {
+  outline: 2px solid #80A9FF;
+  outline-offset: 2px;
+}
+
+.linha-turno td {
+  background: #202D46;
+  padding: 8px 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.linha-turno span {
+  font-weight: 600;
+  font-size: 0.85rem;
+
+  color: var(--cor-texto);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}

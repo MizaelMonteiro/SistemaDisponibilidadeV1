@@ -73,13 +73,11 @@ export class MinhaDisponibilidade implements OnInit {
   }
 
   private montarGrade(horarios: Horario[]): void {
-    const horariosOrdenados = [...horarios].sort(
-      (a, b) => a.IdHorario - b.IdHorario
-    );
+    const horariosOrdenados = [...horarios].sort((a, b) => a.IdHorario - b.IdHorario);
 
     if (horariosOrdenados.length !== 80) {
       console.error(
-        `Quantidade inesperada de horários: ${horariosOrdenados.length}. Esperado: 80.`
+        `Quantidade inesperada de horários: ${horariosOrdenados.length}. Esperado: 80.`,
       );
       return;
     }
@@ -138,9 +136,7 @@ export class MinhaDisponibilidade implements OnInit {
     let quantidadeDisponivel = 0;
 
     for (const quantidade of turnos.values()) {
-      if (
-        quantidade >= CONFIGURACAO_DISPONIBILIDADE.MIN_HORARIOS_POR_TURNO
-      ) {
+      if (quantidade >= CONFIGURACAO_DISPONIBILIDADE.MIN_HORARIOS_POR_TURNO) {
         quantidadeDisponivel++;
       }
     }
@@ -190,14 +186,7 @@ export class MinhaDisponibilidade implements OnInit {
     documento.text(`Professor: ${this.nomeProfessor()}`, 8, 20);
 
     const cabecalho = [
-      [
-        'Horário',
-        'Segunda-feira',
-        'Terça-feira',
-        'Quarta-feira',
-        'Quinta-feira',
-        'Sexta-feira',
-      ],
+      ['Horário', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira'],
     ];
 
     const obterTextoEstado = (idHorario: number): string => {
@@ -215,14 +204,74 @@ export class MinhaDisponibilidade implements OnInit {
       }
     };
 
-    const corpo = this.linhas().map((linha) => [
-      linha.hora,
-      obterTextoEstado(linha.segunda.IdHorario),
-      obterTextoEstado(linha.terca.IdHorario),
-      obterTextoEstado(linha.quarta.IdHorario),
-      obterTextoEstado(linha.quinta.IdHorario),
-      obterTextoEstado(linha.sexta.IdHorario),
-    ]);
+    const corpo: (
+      | string
+      | {
+          content: string;
+          colSpan?: number;
+          styles?: object;
+        }
+    )[][] = [];
+
+    this.linhas().forEach((linha, horarioIndex) => {
+      // DIVISÃO DA MANHÃ
+      if (horarioIndex === 0) {
+        corpo.push([
+          {
+            content: 'MANHÃ',
+            colSpan: 6,
+            styles: {
+              fillColor: [255, 255, 255],
+              textColor: 0,
+              fontStyle: 'bold',
+              halign: 'center',
+            },
+          },
+        ]);
+      }
+
+      // DIVISÃO DA TARDE
+      if (horarioIndex === 6) {
+        corpo.push([
+          {
+            content: 'TARDE',
+            colSpan: 6,
+            styles: {
+              fillColor: [255, 255, 255],
+              textColor: 0,
+              fontStyle: 'bold',
+              halign: 'center',
+            },
+          },
+        ]);
+      }
+
+      // DIVISÃO DA NOITE
+      if (horarioIndex === 12) {
+        corpo.push([
+          {
+            content: 'NOITE',
+            colSpan: 6,
+            styles: {
+              fillColor: [255, 255, 255],
+              textColor: 0,
+              fontStyle: 'bold',
+              halign: 'center',
+            },
+          },
+        ]);
+      }
+
+      // LINHA NORMAL DE HORÁRIOS
+      corpo.push([
+        linha.hora,
+        obterTextoEstado(linha.segunda.IdHorario),
+        obterTextoEstado(linha.terca.IdHorario),
+        obterTextoEstado(linha.quarta.IdHorario),
+        obterTextoEstado(linha.quinta.IdHorario),
+        obterTextoEstado(linha.sexta.IdHorario),
+      ]);
+    });
 
     autoTable(documento, {
       head: cabecalho,
@@ -262,7 +311,16 @@ export class MinhaDisponibilidade implements OnInit {
       },
 
       didParseCell: (dados) => {
-        if (dados.section !== 'body' || dados.column.index === 0) {
+        if (dados.section !== 'body') {
+          return;
+        }
+
+        // Não aplica cores de disponibilidade nas divisões dos turnos
+        if (dados.cell.colSpan === 6) {
+          return;
+        }
+
+        if (dados.column.index === 0) {
           return;
         }
 
@@ -284,22 +342,20 @@ export class MinhaDisponibilidade implements OnInit {
       },
     });
 
-    
     const justificativa = this.justificativa().trim();
 
     if (justificativa) {
       const finalY =
-        (documento as jsPDF & {
-          lastAutoTable?: { finalY: number };
-        }).lastAutoTable?.finalY ?? 22;
+        (
+          documento as jsPDF & {
+            lastAutoTable?: { finalY: number };
+          }
+        ).lastAutoTable?.finalY ?? 22;
 
       const alturaPagina = documento.internal.pageSize.getHeight();
       const larguraPagina = documento.internal.pageSize.getWidth();
 
-      const linhasJustificativa = documento.splitTextToSize(
-        justificativa,
-        larguraPagina - 16
-      );
+      const linhasJustificativa = documento.splitTextToSize(justificativa, larguraPagina - 16);
 
       const alturaTexto = linhasJustificativa.length * 3.5;
       const posicaoY = finalY + 5;
@@ -314,15 +370,10 @@ export class MinhaDisponibilidade implements OnInit {
       }
     }
 
-
-
-
     const nomeArquivo = this.nomeProfessor()
       .trim()
       .replace(/[^a-zA-Z0-9À-ÿ_-]+/g, '_');
 
-    documento.save(
-      `minha_disponibilidade_${nomeArquivo || 'professor'}.pdf`
-    );
+    documento.save(`minha_disponibilidade_${nomeArquivo || 'professor'}.pdf`);
   }
 }
