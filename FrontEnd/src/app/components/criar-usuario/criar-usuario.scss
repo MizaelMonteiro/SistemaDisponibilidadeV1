@@ -1,96 +1,206 @@
-/* Centraliza o formulário na tela inteira */
-body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    margin: 0;
-    background-color: #f4f7f6;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+/* ESTRUTURA GERAL */
+
+:host {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  min-height: 100vh;
+  padding: 30px;
+
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+
+  box-sizing: border-box;
 }
 
-h2 {
-    text-align: center;
-    color: #333;
-    margin-bottom: 24px;
+* {
+  box-sizing: border-box;
 }
 
-/* Estilização do card do formulário */
-form {
-    background-color: #ffffff;
-    padding: 32px;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    width: 100%;
-    max-width: 360px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px; /* Espaçamento automático entre os campos e o botão */
+
+/* CONTAINER */
+
+.container-formulario {
+  width: 100%;
+  max-width: 460px;
 }
 
-/* Estilização dos inputs */
-form input {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #cccccc;
-    border-radius: 6px;
-    font-size: 14px;
-    box-sizing: border-box;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+
+/* TÍTULO */
+
+.container-formulario h2 {
+  position: relative;
+
+  margin: 0 0 25px;
+  padding-left: 20px;
+
+  color: var(--cor-texto);
+  font-size: 27px;
+  font-weight: bold;
+  text-align: left;
 }
 
-/* Efeito ao clicar no campo de texto */
-form input:focus {
-    border-color: #007bff;
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+.container-formulario h2::before {
+  content: '';
+
+  position: absolute;
+  left: 0;
+  top: 2px;
+
+  width: 6px;
+  height: 32px;
+
+  background: var(--cor-azul);
+  border-radius: 10px;
 }
 
-/* Estilização do botão */
-form button {
-    width: 100%;
-    padding: 12px;
-    background-color: #007bff;
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s;
-    margin-top: 8px;
+
+/* FORMULÁRIO */
+
+.container-formulario form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+
+  width: 100%;
+
+  padding: 35px;
+
+  background: linear-gradient(
+    145deg,
+    #192235,
+    #1C2B46
+  );
+
+  border: 1px solid var(--cor-borda);
+  border-radius: 20px;
+
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
 }
 
-/* Efeito ao passar o mouse no botão */
-form button:hover {
-    background-color: #0056b3;
-}
-/* Estilização do select */
-form select {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #cccccc;
-    border-radius: 6px;
-    font-size: 14px;
-    font-family: inherit;
-    color: #333;
-    background-color: #ffffff;
-    box-sizing: border-box;
-    outline: none;
-    cursor: pointer;
-    transition: border-color 0.2s, box-shadow 0.2s;
+
+/* LABELS */
+
+.container-formulario label {
+  margin-bottom: -9px;
+
+  color: var(--cor-texto);
+  font-size: 14px;
+  font-weight: 600;
 }
 
-/* Efeito ao selecionar o campo */
-form select:focus {
-    border-color: #007bff;
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+
+/* CAMPOS DE TEXTO */
+
+.container-formulario input {
+  width: 100%;
+  padding: 13px 14px;
+
+  background: #111B2C;
+  color: var(--cor-texto);
+
+  border: 1px solid var(--cor-borda);
+  border-radius: 9px;
+
+  font-size: 14px;
+  font-family: inherit;
+
+  outline: none;
+
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-/* Estilização do label */
-form label {
-    font-size: 14px;
-    font-weight: 600;
-    color: #333;
-    margin-bottom: -10px;
+.container-formulario input::placeholder {
+  color: #8290A6;
+}
+
+.container-formulario input:focus {
+  border-color: var(--cor-azul);
+
+  box-shadow: 0 0 0 3px rgba(65, 125, 230, 0.15);
+}
+
+
+/* SELECT */
+
+.container-formulario select {
+  width: 100%;
+  padding: 13px 14px;
+
+  background: #111B2C;
+  color: var(--cor-texto);
+
+  border: 1px solid var(--cor-borda);
+  border-radius: 9px;
+
+  font-size: 14px;
+  font-family: inherit;
+
+  outline: none;
+  cursor: pointer;
+
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.container-formulario select:focus {
+  border-color: var(--cor-azul);
+
+  box-shadow: 0 0 0 3px rgba(65, 125, 230, 0.15);
+}
+
+.container-formulario select option {
+  background: #192235;
+  color: var(--cor-texto);
+}
+
+
+/* BOTÃO */
+
+.container-formulario button {
+  width: 100%;
+  padding: 13px;
+
+  margin-top: 8px;
+
+  background: var(--cor-azul);
+  color: white;
+
+  border: none;
+  border-radius: 9px;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: background 0.2s, transform 0.2s;
+}
+
+.container-formulario button:hover {
+  background: var(--cor-azul-destaque);
+  transform: translateY(-2px);
+}
+
+.container-formulario button:active {
+  transform: translateY(0);
+}
+
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 500px) {
+
+  :host {
+    padding: 18px;
+  }
+
+  .container-formulario h2 {
+    font-size: 23px;
+  }
+
+  .container-formulario form {
+    padding: 25px 20px;
+  }
+
 }

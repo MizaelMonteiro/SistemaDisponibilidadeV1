@@ -1,103 +1,103 @@
-  <aside class="menu">
+    <aside class="menu">
 
-<div class="logo">
+  <div class="logo">
 
-  <div class="logo-icone">
-    <span>▦</span>
-  </div>
-
-  <div class="logo-texto">
-    <h2>Disponibilidade</h2>
-    <span>Sistema de Horários</span>
-  </div>
-
-</div>
-
-    <nav>
-      
-      @if(estaLogado && nivelAcesso() === 'COORDENADOR') {
-        
-        <a
-          routerLink="/home"
-          routerLinkActive="ativo"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="menu-item">
-
-          <span>⌂</span>
-          Início
-
-        </a>
-
-        <a
-          routerLink="/professores"
-          [class.ativo]="isProfessoresAtivo()"
-          class="menu-item">
-
-          <span>◷</span>
-          Professores
-
-        </a>
-        <a
-          routerLink="/criar"
-          routerLinkActive="ativo"
-          class="menu-item">
-
-          <span>⊕</span>
-          Cadastrar Usuário
-
-        </a>
-      }@else {
-        
-        <a
-          routerLink="/home"
-          routerLinkActive="ativo"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="menu-item">
-
-          <span>⌂</span>
-          Início
-
-        </a>
-
-        <a
-          routerLink="/minha-disponibilidade"
-          routerLinkActive="ativo"
-          class="menu-item">
-
-          <span>◷</span>
-          Minha disponibilidade
-
-        </a>
-      }
-      
-
-    </nav>
-
-    <div class="menu-final">
-
-      @if (estaLogado) {
-
-      <a href="/perfil" class="menu-item">
-        <span>◉</span>
-        Meu perfil
-      </a>
-
-      <button class="sair" (click)="logout()">
-        <span>⇥</span>
-        Sair
-      </button>
-
-      } @else {
-
-      <a href="/login" class="menu-item">
-        <span>⇥</span>
-        Entrar
-      </a>
-
-
-
-      }
-
+    <div class="logo-icone">
+      <span style="font-size: 36px;">▦</span>
     </div>
 
-  </aside>
+    <div class="logo-texto">
+      <h2>TempusDoc</h2>
+      <span>Sistema de Disponibilidade</span>
+    </div>
+
+  </div>
+
+      <nav>
+        
+        @if(estaLogado && nivelAcesso() === 'COORDENADOR') {
+          
+          <a
+            routerLink="/home"
+            routerLinkActive="ativo"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="menu-item">
+
+            <span>⌂</span>
+            Início
+
+          </a>
+
+          <a
+            routerLink="/professores"
+            [class.ativo]="isProfessoresAtivo()"
+            class="menu-item">
+
+            <span>◷</span>
+            Professores
+
+          </a>
+          <a
+            routerLink="/criar"
+            routerLinkActive="ativo"
+            class="menu-item">
+
+            <span>⊕</span>
+            Cadastrar Usuário
+
+          </a>
+        }@else {
+          
+          <a
+            routerLink="/home"
+            routerLinkActive="ativo"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="menu-item">
+
+            <span>⌂</span>
+            Início
+
+          </a>
+
+          <a
+            routerLink="/minha-disponibilidade"
+            routerLinkActive="ativo"
+            class="menu-item">
+
+            <span>◷</span>
+            Minha disponibilidade
+
+          </a>
+        }
+        
+
+      </nav>
+
+      <div class="menu-final">
+
+        @if (estaLogado) {
+
+        <a href="/perfil" class="menu-item">
+          <span>◉</span>
+          Meu perfil
+        </a>
+
+        <button class="sair" (click)="logout()">
+          <span>⇥</span>
+          Sair
+        </button>
+
+        } @else {
+
+        <a href="/login" class="menu-item">
+          <span>⇥</span>
+          Entrar
+        </a>
+
+
+
+        }
+
+      </div>
+
+    </aside>

@@ -76,7 +76,6 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
       this.carregando.set(false);
       return;
     }
-
     forkJoin({
       professores: this.#professorService.buscarTodosProfessores(),
       disponibilidade: this.#disponibilidadeService.buscarDisponibilidadeProfessor(idProfessor),
@@ -101,19 +100,14 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
         for (const item of disponibilidade) {
           estados[item.IdHorario] = item.Estado;
         }
-
         this.estadosHorarios.set(estados);
-
         this.calcularTurnosDisponiveis();
-
         this.carregando.set(false);
       },
-
+      //tratamento de erro 
       error: (erro) => {
         console.error('Erro ao consultar disponibilidade do professor:', erro);
-
         this.mensagemErro.set('Não foi possível carregar a disponibilidade deste professor.');
-
         this.carregando.set(false);
       },
     });
@@ -153,6 +147,7 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
 
     documento.setFontSize(12);
     documento.text(`Professor: ${professor.Nome}`, 8, 20);
+    documento.text(`E-mail: ${professor.Email}`, 8, 27);
 
     const cabecalho = [['Horário', ...this.diasSemana]];
 
@@ -231,7 +226,7 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
     autoTable(documento, {
       head: cabecalho,
       body: linhas,
-      startY: 22,
+      startY: 34,
       theme: 'grid',
 
       pageBreak: 'avoid',

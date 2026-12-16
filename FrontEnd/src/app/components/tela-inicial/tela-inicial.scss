@@ -286,10 +286,8 @@
 
 .informacoes {
   display: grid;
-
   grid-template-columns: repeat(3, minmax(0, 1fr));
-
-  gap: 20px;
+  gap: 25px;
 }
 
 .informacao {
@@ -298,16 +296,15 @@
   gap: 15px;
 
   min-width: 0;
-  min-height: 190px;
+  min-height: 170px;
 
-  padding: 25px;
+  padding: 20px 10px;
 
-  background: var(--cor-card);
+  background: transparent;
+  border: none;
+  border-radius: 0;
 
-  border: 1px solid var(--cor-borda);
-  border-radius: 17px;
-
-  transition: border-color 0.2s, transform 0.2s;
+  border-top: 2px solid var(--cor-borda);
 }
 
 .informacao:hover {
@@ -319,8 +316,8 @@
 /* NÚMERO DA ETAPA */
 
 .informacao-numero {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
 
   flex-shrink: 0;
 
@@ -333,7 +330,7 @@
   background: #1D4DA5;
   color: white;
 
-  font-size: 19px;
+  font-size: 16px;
   font-weight: bold;
 }
 
@@ -341,8 +338,8 @@
 /* ÍCONE DA ETAPA */
 
 .informacao-icone {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
 
   flex-shrink: 0;
 
@@ -352,7 +349,7 @@
 
   color: #80A9FF;
 
-  font-size: 32px;
+  font-size: 27px;
 }
 
 
@@ -363,10 +360,11 @@
 }
 
 .informacao h3 {
-  margin: 8px 0 20px;
+  margin: 5px 0 12px;
 
   color: var(--cor-texto);
   font-size: 16px;
+  font-weight: 600;
 }
 
 .informacao p {
@@ -377,7 +375,6 @@
   font-size: 14px;
   line-height: 1.6;
 }
-
 
 /* RESPONSIVIDADE */
 
@@ -393,6 +390,7 @@
 
   .informacao {
     min-height: auto;
+    padding: 20px 5px;
   }
 
 }
@@ -499,7 +497,7 @@
 
   .informacao {
     gap: 10px;
-    padding: 18px;
+    padding: 18px 5px;
   }
 
   .informacao-numero {

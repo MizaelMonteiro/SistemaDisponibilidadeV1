@@ -294,7 +294,8 @@ export class CadastrarDispo implements OnInit {
       CONFIGURACAO_DISPONIBILIDADE.MIN_TURNOS_SEMANA
     ) {
       this.mensagemErro.set(
-        `Você precisa disponibilizar pelo menos ${CONFIGURACAO_DISPONIBILIDADE.MIN_TURNOS_SEMANA} dos 15 turnos semanais. Atualmente, você disponibilizou ${resultado.quantidadeDisponivel}.`
+        `Você precisa disponibilizar pelo menos ${CONFIGURACAO_DISPONIBILIDADE.MIN_TURNOS_SEMANA} 
+        dos 15 turnos semanais. Atualmente, você disponibilizou ${resultado.quantidadeDisponivel}.`
       );
 
       return;

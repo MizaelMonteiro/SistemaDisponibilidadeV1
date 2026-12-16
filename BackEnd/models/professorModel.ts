@@ -6,6 +6,7 @@ export class ProfessorModel {
         SELECT
           p.IdProfessor,
           u.Nome
+
         FROM professor p
         INNER JOIN usuario u
           ON p.IdUsuario = u.IdUsuario

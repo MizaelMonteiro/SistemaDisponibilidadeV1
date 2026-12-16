@@ -1,40 +1,62 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+<div class="container-formulario">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tela de Login</title>
+  <h2>Cadastrar usuário</h2>
 
-</head>
+  <form (ngSubmit)="criarUsuario()">
 
-<body>
+    <label for="nome">Nome:</label>
+    <input
+      id="nome"
+      type="text"
+      name="nome"
+      [(ngModel)]="nome"
+      placeholder="Digite o nome completo"
+      required
+    >
 
-    <form (ngSubmit)="criarUsuario()">
+    <label for="nivelAcesso">Tipo de conta:</label>
+    <select
+      id="nivelAcesso"
+      name="nivelAcesso"
+      [(ngModel)]="nivelAcesso"
+      required
+    >
+      <option value="PROFESSOR">Professor</option>
+      <option value="COORDENADOR">Coordenador</option>
+    </select>
 
-        <label for="nome">Nome:</label>
-        <input id="nome" type="text" name="nome" [(ngModel)]="nome" required>
+    <label for="identificadorInst">Identificador institucional:</label>
+    <input
+      id="identificadorInst"
+      type="text"
+      name="identificadorInst"
+      [(ngModel)]="identificadorInst"
+      placeholder="Digite o identificador institucional"
+      required
+    >
 
-        <label for="nivelAcesso">Tipo de conta:</label>
-        <select id="nivelAcesso" name="nivelAcesso" [(ngModel)]="nivelAcesso" required>
-            <option value="PROFESSOR">Professor</option>
-            <option value="COORDENADOR">Coordenador</option>
-        </select>
+    <label for="email">E-mail:</label>
+    <input
+      id="email"
+      type="email"
+      name="email"
+      [(ngModel)]="email"
+      placeholder="Digite o e-mail"
+      required
+    >
 
-        <label for="identificadorInst">Identificador institucional:</label>
-        <input id="identificadorInst" type="text" name="identificadorInst" [(ngModel)]="identificadorInst" required>
+    <label for="senha">Senha:</label>
+    <input
+      id="senha"
+      type="password"
+      name="senha"
+      [(ngModel)]="senha"
+      placeholder="Digite a senha"
+      required
+    >
 
-        <label for="email">E-mail:</label>
-        <input id="email" type="email" name="email" [(ngModel)]="email" required>
+    <button type="submit">Criar usuário</button>
 
-        <label for="senha">Senha:</label>
-        <input id="senha" type="password" name="senha" [(ngModel)]="senha" required>
+  </form>
 
-        
-
-        <button type="submit">Criar usuário</button>
-
-    </form>
-</body>
-
-</html>
+</div>
