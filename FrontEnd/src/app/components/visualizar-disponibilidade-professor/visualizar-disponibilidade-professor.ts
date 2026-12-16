@@ -227,7 +227,7 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
     autoTable(documento, {
       head: cabecalho,
       body: linhas,
-      startY: 34,
+      startY: 22,
       theme: 'grid',
 
       pageBreak: 'avoid',
