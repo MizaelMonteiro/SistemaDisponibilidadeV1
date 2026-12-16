@@ -3,11 +3,10 @@ import conexao from "../infraestrutura/conexao.ts";
 export class ProfessorModel {
   obterTodosProfessores() {
     console.log("EXECUTANDO NOVA VERSÃO DO PROFESSORMODEL");
+
     const sql = `
         SELECT
           p.IdProfessor,
-          u.Nome,
-          u.Email,
 
         FROM professor p
         INNER JOIN usuario u
