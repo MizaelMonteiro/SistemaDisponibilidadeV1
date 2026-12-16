@@ -131,6 +131,7 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
 
   exportarPDF(): void {
     const professor = this.professor();
+    console.log('Professor:', professor);
 
     if (!professor) {
       return;
@@ -146,8 +147,8 @@ export class VisualizarDisponibilidadeProfessor implements OnInit {
     documento.text('Disponibilidade do Professor', 8, 12);
 
     documento.setFontSize(12);
-    documento.text(`Professor: ${professor.Nome}`, 8, 20);
-    documento.text(`E-mail: ${professor.Email}`, 8, 27);
+    documento.text(`Professor: ${professor.Nome} / Email: ${professor.Email}`, 8, 20);
+
 
     const cabecalho = [['Horário', ...this.diasSemana]];
 

@@ -36,3 +36,6 @@ app.use("/justificativa", justificaticaRouter);
 app.listen(PORT, "0.0.0.0", () => {
     console.log(`Backend funcionando na porta ${PORT}!`);
 });
+setInterval(() => {
+    console.log("Backend continua ativo...");
+}, 5000);   

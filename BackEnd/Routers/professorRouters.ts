@@ -5,8 +5,10 @@ import { authToken } from "../middlewares/authToken.ts";
 
 const router = Router();
 
-router.get("/", (req, res) => {
+router.get("/",  (req, res) => {
+    
     const listaProfessores = professorController.buscarTodos();
+    console.log("Lista de professores:");
 
     listaProfessores
         .then((professores) => res.status(200).json(professores))
@@ -48,5 +50,10 @@ router.post("/", (req, res) => {
 });
 
 
+router.get("/oiii",  (req, res) => {
+    
+
+    res.status(200).json({mensagem: "Oiii"});
+});
 
 export default router
