@@ -7,7 +7,8 @@ export class ProfessorModel {
     const sql = `
         SELECT
           p.IdProfessor,
-
+          u.Nome,
+          u.Email
         FROM professor p
         INNER JOIN usuario u
           ON p.IdUsuario = u.IdUsuario
